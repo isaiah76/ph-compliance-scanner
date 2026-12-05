@@ -1,0 +1,538 @@
+# Philippine data privacy obligations (jurisdiction: ph)
+#
+# Every quote must appear verbatim (whitespace-normalized) in the section it cites.
+# Only obligations with status: approved are used in reports.
+# Instrument IDs and anchors: see SOURCES.md.
+# Format: block-style YAML subset (mappings, lists, plain or double-quoted scalars)
+# so it can be read by a small stdlib parser.
+
+jurisdiction: ph
+obligations:
+
+  # ---------------------------------------------------------------- transparency
+
+  - id: PH-DPA-NOTICE-001
+    status: draft
+    title: Inform data subjects before their personal data is collected
+    category: transparency
+    detectability: code
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "34(a)(2)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "before the entry of his or her personal data into the processing system of the personal information controller, or at the next practical opportunity"
+      - instrument: IRR-AMENDED
+        section: "18(a)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-18
+        quote: "The data subject must be aware of the nature, purpose, and extent of the processing of his or her personal data"
+    applies_when: "The app collects any personal data (forms, API payloads, SDK auto-collection)."
+    code_signals:
+      - "forms, models or API handlers that collect personal data fields"
+      - "no privacy notice page, route, link or in-app screen"
+      - "signup or data-entry flow with no link to a privacy notice near the collection point"
+    evidence_required: "file:line of a collection point AND a repo search showing no privacy notice, or no notice link in that flow"
+    finding_template: "Personal data is collected at {location}, but no privacy notice was found in the codebase."
+    severity_guide: "high: collection with no notice at all. medium: a notice exists but is not linked from the collection flow."
+    drafting_impact: "Notice must exist and be reachable at or before each collection point."
+    suggested_fix: "Add a privacy notice page and link it from every form or screen that collects personal data, before submission."
+    notes: "IRR 34(a)(2) allows 'the next practical opportunity'; the scanner cannot judge practicality, so a notice reachable from the flow is treated as sufficient. Quotes from RA 16 are avoided because the bundled RA text has OCR-type errors nearby (PROOFREADING §7); IRR 34 is the parallel provision."
+
+  - id: PH-DPA-NOTICE-002
+    status: draft
+    title: Privacy notice must contain the information the IRR lists
+    category: transparency
+    detectability: partial
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "34(a)(2)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "The data subject shall be notified and furnished with information indicated hereunder"
+      - instrument: IRR-AMENDED
+        section: "34(a)(1)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "including the existence of automated decision-making and profiling"
+    applies_when: "A privacy notice exists in the repo."
+    code_signals:
+      - "notice text missing one or more items (a)-(i): description of data, purposes, basis when not consent, scope and method, recipients, methods for automated access, identity and contact of the controller, storage period, rights including complaint before the Commission"
+      - "profiling, scoring or recommendation logic in code that the notice does not mention"
+    evidence_required: "file:line of the notice AND, per missing item, the code evidence that makes it relevant (e.g. the SDK or profiling code)"
+    finding_template: "The privacy notice at {location} does not mention {missing_item}, although {code_evidence} indicates it applies."
+    severity_guide: "medium: a required item is missing. low: an item is present but vague."
+    drafting_impact: "Notice must cover items (a)-(i) of IRR 34(a)(2), including profiling where present."
+    suggested_fix: "Add the missing items to the notice. The ph-notice-drafter can generate a draft from the inventory."
+    notes: "Differs from GDPR Arts. 13-14. PH lists 'methods utilized for automated access' and the right to lodge a complaint 'before the Commission' (the NPC). There is no PH requirement to name a DPO in the notice in the quoted text; that comes from other provisions."
+
+  - id: PH-DPA-NOTICE-003
+    status: draft
+    title: Disclose recipients of personal data, including third-party SDKs
+    category: third_party
+    detectability: code
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "34(a)(2)(e)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "The recipients or classes of recipients to whom the personal data are or may be disclosed"
+      - instrument: NPC-CIRC-2020-03
+        section: "5(A)"
+        anchor: regulations/npc-circular-2020-03.md#npc-circ-2020-03-sec-5
+        quote: "Categories of recipients of the personal data"
+    applies_when: "The app sends personal data to third parties (analytics, ads, crash reporting, payment, chat SDKs or outbound APIs)."
+    code_signals:
+      - "third-party SDKs in manifests or lockfiles that collect personal data (per sdk-catalog.yaml)"
+      - "outbound HTTP calls that send personal data fields"
+      - "privacy notice absent, or not naming the recipient or its category"
+    evidence_required: "file:line of the SDK or outbound call AND the notice location (or its absence)"
+    finding_template: "Personal data is sent to {recipient} ({category}) at {location}, but the privacy notice does not disclose this recipient or category."
+    severity_guide: "high: advertising, tracking or session-replay recipients not disclosed. medium: other processors not disclosed."
+    drafting_impact: "Notice must list categories of recipients, one per detected third party."
+    suggested_fix: "List each recipient category (e.g. analytics provider, payment processor) in the privacy notice."
+    notes: "NPC Circular 2020-03 covers sharing between controllers; SDK vendors are often processors (IRR Rule X). The IRR 34 duty applies either way, so it is the primary basis."
+
+  - id: PH-DPA-CHILD-001
+    status: draft
+    title: Provide a child-friendly privacy notice when the service involves children
+    category: transparency
+    detectability: partial
+    legal_basis:
+      - instrument: NPC-ADV-2024-03
+        section: "3(B)"
+        anchor: advisories/npc-advisory-2024-03.md#npc-adv-2024-03-sec-3
+        quote: "regardless of whether it is also intended for adults"
+      - instrument: NPC-ADV-2024-03
+        section: "3"
+        anchor: advisories/npc-advisory-2024-03.md#npc-adv-2024-03-sec-3
+        quote: "PICs shall ensure that children are aware of the nature, purpose, and extent of the processing of personal data."
+    applies_when: "The code shows the service targets or admits children (age gates, under-18 logic, student or school fields, parental consent flows)."
+    code_signals:
+      - "age gate or birthdate checks allowing users under 18"
+      - "student, school, grade-level or guardian fields"
+      - "no child-oriented notice variant next to the standard notice"
+    evidence_required: "file:line of the child-indicating logic AND the notice location (or its absence)"
+    finding_template: "Code at {location} indicates children may use the service, but no child-friendly privacy notice was found."
+    severity_guide: "medium: children indicated and no child-oriented notice."
+    drafting_impact: "Drafter adds a simplified, age-appropriate notice version."
+    suggested_fix: "Add a child-friendly notice (plain language, layered, just-in-time) alongside the standard one."
+    notes: "An NPC advisory, not a circular: it is guidance on how to comply with transparency. The full sentence reads 'PICs must provide child- friendly Privacy Notices in addition to standard versions'; the quote avoids the line-break hyphen. The scanner cannot assess readability."
+
+  # --------------------------------------------------------------------- consent
+
+  - id: PH-DPA-CONSENT-001
+    status: draft
+    title: Consent must be an express action, with no pre-ticked or implied consent
+    category: consent
+    detectability: code
+    legal_basis:
+      - instrument: NPC-CIRC-2023-04
+        section: "10(A)"
+        anchor: regulations/npc-circular-2023-04.md#npc-circ-2023-04-sec-10
+        quote: "Consent can never be assumed. Non-response or implied consent does not constitute valid consent."
+      - instrument: NPC-ADV-2023-01
+        section: "3(A)(7)"
+        anchor: advisories/npc-advisory-2023-01.md#npc-adv-2023-01-sec-3
+        quote: "present default options that benefit the PIC but may be detrimental to the data subject"
+    applies_when: "The app relies on consent (consent checkboxes, toggles, cookie banners, marketing opt-ins)."
+    code_signals:
+      - "consent or marketing checkbox with checked, defaultChecked={true} or a true default value"
+      - "consent flag defaulting to true in a model, schema or migration"
+      - "banner that sets consent on dismiss, scroll or timeout"
+    evidence_required: "file:line of the default-on control or default value"
+    finding_template: "Consent for {purpose} defaults to granted at {location}; implied or pre-selected consent is not valid consent."
+    severity_guide: "high: pre-ticked consent for marketing, tracking or sensitive personal information. medium: other purposes."
+    drafting_impact: "Notice must not describe consent as given by default."
+    suggested_fix: "Default all consent controls to off and record consent only on an explicit user action."
+    notes: "Differs from GDPR: Circular 2023-04 Sec. 10(C) accepts continued use of a specific service as an assenting action if all elements of consent are present and the user was informed. So 'consent by continued use' is NOT flagged by itself; pre-ticked boxes and inaction are."
+
+  - id: PH-DPA-CONSENT-002
+    status: draft
+    title: Consent must be granular and not bundled with the service
+    category: consent
+    detectability: code
+    legal_basis:
+      - instrument: NPC-CIRC-2023-04
+        section: "8"
+        anchor: regulations/npc-circular-2023-04.md#npc-circ-2023-04-sec-8
+        quote: "Consent must be granular."
+      - instrument: NPC-CIRC-2023-04
+        section: "8(B)"
+        anchor: regulations/npc-circular-2023-04.md#npc-circ-2023-04-sec-8
+        quote: "should not be bundled with or made a condition for the provision of the goods or the services"
+    applies_when: "Consent covers several unrelated purposes (e.g. service, analytics, marketing)."
+    code_signals:
+      - "single checkbox or 'I agree' covering terms, privacy, marketing and analytics together"
+      - "signup blocked unless a marketing or analytics consent is accepted"
+      - "one all-or-nothing cookie toggle with no per-purpose choice"
+    evidence_required: "file:line of the bundled control or the validation that requires it"
+    finding_template: "A single consent at {location} covers {purposes}; unrelated purposes need separate choices."
+    severity_guide: "medium: bundled purposes. high: service access conditioned on non-essential consent."
+    drafting_impact: "Notice lists purposes separately, matching the consent choices."
+    suggested_fix: "Split consent into one control per purpose; do not require non-essential consents to use the service."
+    notes: "Sec. 8(A): processing necessary for the service can sit in the terms; only additional purposes need separate consent."
+
+  - id: PH-DPA-CONSENT-003
+    status: draft
+    title: Withdrawing consent must be as easy as giving it
+    category: consent
+    detectability: code
+    legal_basis:
+      - instrument: NPC-CIRC-2023-04
+        section: "13(A)"
+        anchor: regulations/npc-circular-2023-04.md#npc-circ-2023-04-sec-13
+        quote: "A PIC shall ensure that withdrawing consent is as easy as, if not easier than, giving consent."
+      - instrument: NPC-CIRC-2023-04
+        section: "13(B)"
+        anchor: regulations/npc-circular-2023-04.md#npc-circ-2023-04-sec-13
+        quote: "should also be the one used for withdrawing consent"
+    applies_when: "The app collects consent through its own UI."
+    code_signals:
+      - "consent collected in-app but no settings screen, toggle or 'manage cookies' link to change it"
+      - "withdrawal only via email or support request while consent is one click"
+      - "no handler that stops processing when consent is revoked"
+    evidence_required: "file:line of the consent collection AND a search showing no withdrawal path in the same interface"
+    finding_template: "Consent is collected at {location}, but no way to withdraw it in the same interface was found."
+    severity_guide: "medium: no in-app withdrawal. high: no withdrawal path at all."
+    drafting_impact: "Notice explains how to withdraw consent."
+    suggested_fix: "Add a settings control or 'manage consent' link that revokes consent and stops the related processing."
+    notes: "Sec. 13(B): the service-specific interface used to obtain consent should also be used for withdrawal."
+
+  - id: PH-DPA-CONSENT-004
+    status: draft
+    title: Keep evidence of consent
+    category: consent
+    detectability: code
+    legal_basis:
+      - instrument: NPC-CIRC-2023-04
+        section: "12(A)"
+        anchor: regulations/npc-circular-2023-04.md#npc-circ-2023-04-sec-12
+        quote: "A PIC must be able to demonstrate, with sufficient evidence, that the data subject has consented to the processing of personal data for the particular purpose."
+      - instrument: RA-10173
+        section: "3(b)"
+        anchor: statutes/ra-10173.md#ra-10173-sec-3
+        quote: "Consent shall be evidenced by written, electronic or recorded means."
+    applies_when: "The app relies on consent."
+    code_signals:
+      - "consent captured in the UI but never persisted"
+      - "consent stored as a bare boolean with no timestamp, purpose or notice version"
+    evidence_required: "file:line of consent capture AND of its storage (or a search showing none)"
+    finding_template: "Consent captured at {location} is not stored with enough detail to show what was agreed and when."
+    severity_guide: "medium: consent not persisted. low: persisted without timestamp or version."
+    drafting_impact: "none"
+    suggested_fix: "Store purpose, timestamp and notice/version identifier with each consent decision."
+    notes: "Sec. 12(B) lists what the evidence must establish. Sec. 12(A) also warns against excessive data for this: keep only enough to show consent."
+
+  - id: PH-DPA-CONSENT-005
+    status: draft
+    title: Do not start consent-based tracking before consent is given
+    category: consent
+    detectability: partial
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "19(a)(1)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-19
+        quote: "Consent is required prior to the collection and processing of personal data, subject to exemptions provided by the Act and other applicable laws and regulations."
+      - instrument: NPC-CIRC-2023-06
+        section: "7"
+        anchor: regulations/npc-circular-2023-06.md#npc-circ-2023-06-sec-7
+        quote: "enable Privacy-By-Default in its data processing systems without requiring any action from its data subjects"
+    applies_when: "The app has a consent mechanism for analytics, advertising or session replay, or uses such trackers at all."
+    code_signals:
+      - "analytics, ad pixel or session-replay script tags in the page head"
+      - "SDK init calls at app start, outside any consent callback"
+      - "consent banner present but trackers load unconditionally"
+    evidence_required: "file:line of the unconditional tracker load or SDK init AND of the consent mechanism (or its absence)"
+    finding_template: "{tracker} is initialized at {location} before any consent check, although consent appears to be the basis for this processing."
+    severity_guide: "high: advertising, cross-site tracking or session replay before consent. medium: first-party analytics before consent."
+    drafting_impact: "Notice states trackers run only after opt-in."
+    suggested_fix: "Load trackers only from the consent-granted callback; default to off."
+    notes: "The PH has no cookie-specific law; this derives from the general consent rule and privacy-by-default. Consent is not the only lawful basis (RA 12): if the controller relies on another basis, this finding becomes a question. Reported as partial because the lawful basis is not visible in code."
+
+  # ------------------------------------------------------- sensitive personal info
+
+  - id: PH-DPA-SPI-001
+    status: draft
+    title: Processing sensitive personal information needs a specific exception, usually prior purpose-specific consent
+    category: sensitive_pi
+    detectability: partial
+    legal_basis:
+      - instrument: RA-10173
+        section: "13"
+        anchor: statutes/ra-10173.md#ra-10173-sec-13
+        quote: "The processing of sensitive personal information and privileged information shall be prohibited, except in the following cases:"
+      - instrument: RA-10173
+        section: "13(a)"
+        anchor: statutes/ra-10173.md#ra-10173-sec-13
+        quote: "The data subject has given his or her consent, specific to the purpose prior to the processing"
+      - instrument: RA-10173
+        section: "3(l)"
+        anchor: statutes/ra-10173.md#ra-10173-sec-3
+        quote: "Sensitive personal information refers to personal information:"
+    applies_when: "The app collects data in a category classification.yaml maps to sensitive personal information."
+    code_signals:
+      - "fields for health, religion, ethnicity, marital status, age or birthdate, education, government-issued IDs (per classification.yaml)"
+      - "no consent step specific to that data before collection"
+      - "no SPI-specific handling (separate consent, encryption, access restriction)"
+    evidence_required: "file:line of the SPI field AND the consent flow (or a search showing none)"
+    finding_template: "Sensitive personal information ({category}) is collected at {location} with no purpose-specific consent step before collection."
+    severity_guide: "high: SPI collected with no consent step and no visible exception. medium: consent exists but is not specific to the SPI purpose."
+    drafting_impact: "Notice identifies SPI categories and the purpose-specific consent or legal basis."
+    suggested_fix: "Add a separate, purpose-specific consent before SPI collection, or document the RA 13 exception relied on."
+    notes: "PH sensitive personal information is broader than GDPR special categories: RA 3(l) includes age, marital status, color, education and government-issued identifiers. Which categories count is decided in classification.yaml (M3). Other RA 13 exceptions (b)-(f) cannot be seen in code, hence partial."
+
+  # ---------------------------------------------------------------- retention
+
+  - id: PH-DPA-RET-001
+    status: draft
+    title: Do not keep personal data longer than necessary
+    category: retention
+    detectability: partial
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "19(d)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-19
+        quote: "Personal Data shall not be retained longer than necessary."
+      - instrument: IRR-AMENDED
+        section: "19(e)(3)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-19
+        quote: "Personal data shall not be retained in perpetuity in contemplation of a possible future use yet to be determined."
+    applies_when: "The app stores personal data."
+    code_signals:
+      - "no deletion jobs, TTLs, scheduled purges or retention settings for tables holding personal data"
+      - "soft-delete only, with no hard-delete path"
+    evidence_required: "file:line of the data store AND a search showing no retention or deletion mechanism"
+    finding_template: "Personal data in {store} ({location}) has no retention or deletion mechanism in code."
+    severity_guide: "medium: no retention mechanism for personal data. low: mechanism exists but covers only some stores."
+    drafting_impact: "Notice states the retention period, or [[TO CONFIRM: retention period]]."
+    suggested_fix: "Define retention periods and add scheduled deletion or anonymization."
+    notes: "Retention may be kept outside code (DB policies, ops scripts); the finding is phrased as 'no evidence found in code'."
+
+  # -------------------------------------------------------------------- security
+
+  - id: PH-DPA-SEC-001
+    status: draft
+    title: Encrypt personal data in transit and at rest
+    category: security
+    detectability: code
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "28(g)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-28
+        quote: "Encryption of personal data during storage and while in transit"
+    applies_when: "The app transmits or stores personal data."
+    code_signals:
+      - "http:// endpoints receiving or sending personal data; cleartext traffic allowed in Android manifest or network config"
+      - "TLS verification disabled"
+      - "SPI or financial fields stored in plaintext columns"
+    evidence_required: "file:line of the plaintext transport or storage"
+    finding_template: "Personal data is {transmitted|stored} without encryption at {location}."
+    severity_guide: "high: SPI, financial data or credentials unencrypted. medium: other personal data unencrypted in transit."
+    drafting_impact: "none"
+    suggested_fix: "Use HTTPS/TLS for all endpoints and encrypt sensitive columns or storage."
+    notes: "IRR 28 opens with 'Where appropriate'; at-rest encryption of all data may not be expected, so at-rest findings focus on SPI, financial data and credentials."
+
+  - id: PH-DPA-SEC-002
+    status: draft
+    title: Protect passwords and credentials with industry-standard measures
+    category: security
+    detectability: code
+    legal_basis:
+      - instrument: NPC-CIRC-2023-06
+        section: "11"
+        anchor: regulations/npc-circular-2023-06.md#npc-circ-2023-06-sec-11
+        quote: "All personal data that are processed must be adequately protected through industry standards and best practices."
+      - instrument: NPC-CIRC-2023-06
+        section: "11"
+        anchor: regulations/npc-circular-2023-06.md#npc-circ-2023-06-sec-11
+        quote: "Passwords or passphrases used to access personal data should be of sufficient strength and uniqueness to deter password attacks."
+    applies_when: "The app has user accounts or stores credentials."
+    code_signals:
+      - "passwords stored in plaintext, or hashed with MD5, SHA-1 or unsalted SHA-256"
+      - "no minimum password length or strength validation"
+      - "API keys or secrets hard-coded in source"
+    evidence_required: "file:line of the hashing or storage code, or of the validation rule"
+    finding_template: "Passwords are {stored in plaintext|hashed with a weak algorithm|not validated for strength} at {location}."
+    severity_guide: "high: plaintext or weak hashing. medium: no strength rule. medium: hard-coded secrets."
+    drafting_impact: "none"
+    suggested_fix: "Hash with bcrypt, scrypt or Argon2; enforce a password policy; move secrets to a secret store."
+    notes: "The Circular does not name algorithms; 'industry standards and best practices' is interpreted as current password-hashing guidance (bcrypt/scrypt/Argon2). This interpretation needs your approval."
+
+  - id: PH-DPA-SEC-003
+    status: draft
+    title: Do not expose personal data in logs
+    category: security
+    detectability: code
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "28(c)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-28
+        quote: "The ability to ensure and maintain the confidentiality, integrity, availability, and resilience of their processing systems and services"
+      - instrument: IRR-AMENDED
+        section: "19(b)(4)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-19
+        quote: "Processed personal data should be adequate, relevant, and limited to what is necessary in relation to the purposes for which they are processed."
+    applies_when: "The app writes logs."
+    code_signals:
+      - "logger calls that write whole user objects, request bodies, emails, phone numbers, IDs or tokens"
+      - "access logs recording full query strings that carry personal data"
+    evidence_required: "file:line of the log statement and the personal data field it writes"
+    finding_template: "{field} is written to logs at {location}."
+    severity_guide: "high: SPI, government IDs, credentials or tokens logged. medium: contact details logged."
+    drafting_impact: "none"
+    suggested_fix: "Log identifiers instead of personal data; mask or redact sensitive fields."
+    notes: "No PH provision names logging of personal data directly. This combines the confidentiality measure (IRR 28(c)) with minimization (IRR 19(b)(4)). NPC Circular 2023-06 Sec. 29 covers log retention, not log content. Interpretation needs your approval."
+
+  # ---------------------------------------------------------------------- rights
+
+  - id: PH-DPA-RIGHTS-001
+    status: draft
+    title: Let data subjects access, correct and export their personal data
+    category: rights
+    detectability: code
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "34(c)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "The data subject has the right to reasonable access to, upon demand, the following:"
+      - instrument: IRR-AMENDED
+        section: "34(d)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "have the personal information controller correct it immediately and accordingly"
+      - instrument: IRR-AMENDED
+        section: "36"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-36
+        quote: "a copy of such data in an electronic or structured format that is commonly used and allows for further use by the data subject"
+    applies_when: "The app has user accounts or stores personal data linked to a user."
+    code_signals:
+      - "no profile view or edit screen or endpoint"
+      - "no data export or download endpoint"
+    evidence_required: "file:line of the user model AND a search showing no view, edit or export path"
+    finding_template: "Users' personal data is stored ({location}), but no way to {view|correct|export} it was found."
+    severity_guide: "medium: no access or correction path. low: no export path."
+    drafting_impact: "Notice explains how to request access, correction and a copy."
+    suggested_fix: "Add profile view and edit, and a data export (e.g. JSON or CSV) endpoint."
+    notes: "Rights may be handled manually (email to the DPO). The finding says 'no self-service path found' and the report adds an organizational question. Portability (IRR 36) applies where data is processed electronically in a structured, commonly used format."
+
+  - id: PH-DPA-RIGHTS-002
+    status: draft
+    title: Let data subjects object, unsubscribe and have their data erased or blocked
+    category: rights
+    detectability: code
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "34(e)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "The data subject shall have the right to suspend, withdraw or order the blocking, removal or destruction of his or her personal data"
+      - instrument: IRR-AMENDED
+        section: "34(b)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-34
+        quote: "The data subject shall have the right to object to the processing of his or her personal data, including processing for direct marketing, automated processing or profiling."
+    applies_when: "The app has user accounts, marketing communications or profiling."
+    code_signals:
+      - "no account deletion endpoint or screen"
+      - "marketing email, SMS or push with no unsubscribe or opt-out handler"
+      - "deletion that leaves personal data in other tables or third parties"
+    evidence_required: "file:line of the user model or marketing sender AND a search showing no deletion or opt-out path"
+    finding_template: "No way to {delete the account|opt out of {channel}} was found; personal data is held at {location}."
+    severity_guide: "medium: no deletion path. medium: marketing with no opt-out."
+    drafting_impact: "Notice explains how to object, opt out and request erasure."
+    suggested_fix: "Add account deletion that removes or anonymizes personal data, and an unsubscribe handler for each marketing channel."
+    notes: "IRR 34(e)(1) limits erasure to listed grounds, and 34(b) lists exceptions to objection; the scanner checks only that a mechanism exists."
+
+  # -------------------------------------------------------- transfers / third party
+
+  - id: PH-DPA-TRANSFER-001
+    status: draft
+    title: Remain accountable for personal data sent to third parties, including overseas
+    category: cross_border
+    detectability: partial
+    legal_basis:
+      - instrument: RA-10173
+        section: "21"
+        anchor: statutes/ra-10173.md#ra-10173-sec-21
+        quote: "including information that have been transferred to a third party for processing, whether domestically or internationally"
+      - instrument: RA-10173
+        section: "21(a)"
+        anchor: statutes/ra-10173.md#ra-10173-sec-21
+        quote: "shall use contractual or other reasonable means to provide a comparable level of protection while the information are being processed by a third party"
+    applies_when: "Personal data goes to third-party services, especially ones hosted outside the Philippines."
+    code_signals:
+      - "SDKs or outbound hosts with a non-PH processing region (per sdk-catalog.yaml)"
+      - "cloud regions or endpoints outside the Philippines in config"
+    evidence_required: "file:line of the SDK, endpoint or region config"
+    finding_template: "Personal data is sent to {recipient}, likely processed in {region} ({location}). Contracts or other means must provide comparable protection."
+    severity_guide: "medium: overseas transfer of personal data. high: overseas transfer of SPI."
+    drafting_impact: "Notice mentions transfers outside the Philippines and the recipient regions."
+    suggested_fix: "Confirm data processing agreements with each vendor and disclose overseas transfers in the notice."
+    notes: "Differs from GDPR: no adequacy decisions or SCC regime. The PH uses an accountability model: transfers are allowed, but the controller stays responsible. Contracts are organizational, so the code finding is the transfer and the report adds a question about agreements."
+
+  # ------------------------------------------------- organizational (questions only)
+
+  - id: PH-DPA-ORG-001
+    status: draft
+    title: Designate a data protection officer
+    category: organizational
+    detectability: organizational
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "26(a)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-26
+        quote: "shall designate an individual or individuals who shall function as data protection officer, compliance officer or otherwise be accountable for ensuring compliance"
+      - instrument: NPC-CIRC-2023-06
+        section: "4(A)"
+        anchor: regulations/npc-circular-2023-06.md#npc-circ-2023-06-sec-4
+        quote: "Designate and register its Data Protection Officer (DPO) with the NPC"
+    applies_when: "Always."
+    question: "Has your organization designated a Data Protection Officer and registered them with the NPC?"
+    drafting_impact: "Notice gives DPO contact details, or [[TO CONFIRM: DPO contact]]."
+    notes: "Not detectable in code."
+
+  - id: PH-DPA-ORG-002
+    status: draft
+    title: Register data processing systems with the NPC where required
+    category: organizational
+    detectability: organizational
+    legal_basis:
+      - instrument: NPC-CIRC-2022-04
+        section: "5"
+        anchor: regulations/npc-circular-2022-04.md#npc-circ-2022-04-sec-5
+        quote: "or those processing sensitive personal information of one thousand (1,000) or more individuals"
+      - instrument: NPC-CIRC-2022-04
+        section: "5(A)"
+        anchor: regulations/npc-circular-2022-04.md#npc-circ-2022-04-sec-5
+        quote: "involving automated decision-making or profiling shall, in all instances, be registered with the Commission"
+    applies_when: "250+ employees, SPI of 1,000+ individuals, likely risk to data subjects, or any automated decision-making or profiling."
+    question: "Does your organization meet a mandatory registration threshold (250+ employees, SPI of 1,000+ individuals, or likely risk), or use automated decision-making or profiling? If so, are your data processing systems registered with the NPC?"
+    drafting_impact: "none"
+    notes: "The scanner can point out SPI and profiling code as context for the question. PH-specific: GDPR has no registration requirement."
+
+  - id: PH-DPA-ORG-003
+    status: draft
+    title: Notify the NPC and affected data subjects of qualifying breaches within 72 hours
+    category: breach
+    detectability: organizational
+    legal_basis:
+      - instrument: IRR-AMENDED
+        section: "38(a)"
+        anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-38
+        quote: "The Commission and affected data subjects shall be notified by the personal information controller within seventy-two (72) hours upon knowledge of"
+      - instrument: NPC-CIRC-16-03
+        section: "4"
+        anchor: regulations/npc-circular-16-03.md#npc-circ-16-03-sec-4
+        quote: "Security Incident Management Policy"
+    applies_when: "Always."
+    question: "Do you have a security incident management policy and a breach response team able to notify the NPC and affected data subjects within 72 hours?"
+    drafting_impact: "none"
+    notes: "Differs from GDPR: PH requires notifying data subjects within the same 72 hours when notification is required (IRR 38(a)), not only the authority."
+
+  - id: PH-DPA-ORG-004
+    status: draft
+    title: Conduct a privacy impact assessment
+    category: organizational
+    detectability: organizational
+    legal_basis:
+      - instrument: NPC-CIRC-2023-06
+        section: "5"
+        anchor: regulations/npc-circular-2023-06.md#npc-circ-2023-06-sec-5
+        quote: "A PIA should be undertaken for every processing system of a PIC or PIP that involves personal data."
+    applies_when: "Always."
+    question: "Has a privacy impact assessment been done for this system, and is it updated when features change?"
+    drafting_impact: "none"
+    notes: "The scan inventory can feed the PIA's data inventory (Sec. 5(A))."
