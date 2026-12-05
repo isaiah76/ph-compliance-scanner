@@ -4,11 +4,14 @@ normalization, regex compilation, snippet masking and JSON output.
 Standard library only. No network access.
 """
 
+from __future__ import annotations
+
 import json
 import os
 import re
 import sys
 from pathlib import Path
+from typing import Any, Iterator
 
 from miniyaml import load_file
 
@@ -49,7 +52,7 @@ SLASH_COMMENT = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".java", ".kt",
 MARKUP_COMMENT = {".html", ".htm", ".xml", ".vue", ".svelte", ".plist"}
 
 
-def walk(root):
+def walk(root: str | Path) -> Iterator[tuple[str, Path]]:
     """Yield (relative posix path, absolute Path) for scannable text files."""
     root = Path(root)
     for dirpath, dirnames, filenames in os.walk(root):
@@ -68,7 +71,7 @@ def walk(root):
             yield path.relative_to(root).as_posix(), path
 
 
-def read_lines(path):
+def read_lines(path: str | Path) -> list[str]:
     """Return the file's lines, or [] for binary or unreadable files."""
     try:
         data = Path(path).read_bytes()
@@ -79,15 +82,15 @@ def read_lines(path):
     return data.decode("utf-8", errors="replace").splitlines()
 
 
-def load_ref(rel):
+def load_ref(rel: str) -> Any:
     return load_file(REFERENCES / rel)
 
 
-def is_test_path(rel):
+def is_test_path(rel: str) -> bool:
     return bool(TEST_PATH_RE.search(rel))
 
 
-def is_comment(rel, line):
+def is_comment(rel: str, line: str) -> bool:
     s = line.lstrip()
     ext = Path(rel).suffix.lower()
     if ext in HASH_COMMENT:
@@ -104,7 +107,7 @@ _CAMEL2 = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _SEP = re.compile(r"[^A-Za-z0-9]+")
 
 
-def normalize(name):
+def normalize(name: str) -> str:
     """userEmail, user-email, USER_EMAIL, "User email" -> user_email."""
     name = _CAMEL2.sub(r"\1_\2", _CAMEL1.sub(r"\1_\2", name))
     return _SEP.sub("_", name).strip("_").lower()
@@ -114,7 +117,7 @@ _IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_$-]*")
 _SHORT_STRING = re.compile(r"[\"'`]([^\"'`\n]{1,40})[\"'`]")
 
 
-def names_in(line):
+def names_in(line: str) -> set[str]:
     """Normalized identifiers and short string literals on a line."""
     names = {normalize(m.group(0).rstrip("-")) for m in _IDENT.finditer(line)}
     names.update(normalize(m.group(1)) for m in _SHORT_STRING.finditer(line))
@@ -122,21 +125,21 @@ def names_in(line):
     return names
 
 
-def compile_any(patterns, flags=re.I):
+def compile_any(patterns: list[str] | None, flags: int = re.I) -> re.Pattern[str] | None:
     """One regex matching any pattern, or None for an empty list."""
     if not patterns:
         return None
     return re.compile("|".join(f"(?:{p})" for p in patterns), flags)
 
 
-def compile_tokens(patterns):
+def compile_tokens(patterns: list[str] | None) -> re.Pattern[str] | None:
     """Regex that must cover whole `_`-separated tokens of a normalized name."""
     if not patterns:
         return None
     return re.compile("(?<![a-z0-9])(?:" + "|".join(f"(?:{p})" for p in patterns) + ")(?![a-z0-9])", re.I)
 
 
-def compile_exact(patterns):
+def compile_exact(patterns: list[str] | None) -> re.Pattern[str] | None:
     if not patterns:
         return None
     return re.compile("^(?:" + "|".join(f"(?:{p})" for p in patterns) + ")$", re.I)
@@ -146,9 +149,9 @@ _QUOTED = re.compile(r"([\"'`])[^\"'`]{4,}\1")
 _LONG_DIGITS = re.compile(r"\d(?:[\d\s-]{5,})\d")
 
 
-def mask_digits(text):
+def mask_digits(text: str) -> str:
     """Hide all but the last 2 digits of runs of 7+ digits (phone, ID numbers)."""
-    def repl(m):
+    def repl(m: re.Match[str]) -> str:
         s = m.group(0)
         if sum(c.isdigit() for c in s) < 7:
             return s
@@ -164,7 +167,7 @@ def mask_digits(text):
     return _LONG_DIGITS.sub(repl, text)
 
 
-def snippet(line, redact=False, limit=200):
+def snippet(line: str, redact: bool = False, limit: int = 200) -> str:
     """Trimmed line for reports. Long digit runs are always masked; quoted
     values are masked when redact is set (secrets)."""
     text = line.strip()
@@ -174,7 +177,7 @@ def snippet(line, redact=False, limit=200):
     return text if len(text) <= limit else text[: limit - 3] + "..."
 
 
-def write_json(data, out=None):
+def write_json(data: Any, out: str | Path | None = None) -> None:
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)

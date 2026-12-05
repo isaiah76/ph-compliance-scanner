@@ -20,10 +20,13 @@ the obligations. Sections:
 Local only: reads files, makes no network calls.
 """
 
+from __future__ import annotations
+
 import argparse
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -84,17 +87,17 @@ NOT_PURPOSE = re.compile(r'consent_(at|date|timestamp|time|version|given|record|
 
 
 class ConsentScanner:
-    def __init__(self, catalog=None):
+    def __init__(self, catalog: Catalog | None = None) -> None:
         self.catalog = catalog or Catalog()
         self.res = {k: compile_any(v) for k, v in PATTERNS.items()}
 
     @staticmethod
-    def item(rel, no, line, **extra):
+    def item(rel: str, no: int, line: str, **extra: Any) -> dict[str, Any]:
         d = {"file": rel, "line": no, "snippet": snippet(line), "in_test": is_test_path(rel)}
         d.update(extra)
         return d
 
-    def scan(self, root):
+    def scan(self, root: str | Path) -> dict[str, Any]:
         root = Path(root)
         out = {k: [] for k in ("cmp", "banner", "trackers", "pre_ticked", "purposes", "withdrawal",
                                "consent_records", "bundled", "implied")}
@@ -140,7 +143,7 @@ class ConsentScanner:
         }
         return {"tool": "detect_consent_flow", "files_scanned": len(files), **out}
 
-    def scan_lines(self, rel, lines, out):
+    def scan_lines(self, rel: str, lines: list[str], out: dict[str, Any]) -> None:
         for no, line in enumerate(lines, 1):
             if not line.strip() or len(line) > MAX_LINE_CHARS or is_comment(rel, line):
                 continue
@@ -168,7 +171,7 @@ class ConsentScanner:
                     out["purposes"].append(self.item(rel, no, line, purpose=name))
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("repo")
     ap.add_argument("--out")

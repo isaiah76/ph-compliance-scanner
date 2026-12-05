@@ -11,11 +11,14 @@ Evidence sources, each reported with file:line:
 Local only: reads files, makes no network calls.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -29,16 +32,16 @@ GROUP_NAME_RE = re.compile(r"""group\s*=\s*["']([\w.-]+)["'].*?name\s*=\s*["']([
 POM_TAG_RE = re.compile(r"<(groupId|artifactId)>\s*([^<\s]+)\s*</")
 
 
-def pep503(name):
+def pep503(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def is_requirements(name):
+def is_requirements(name: str) -> bool:
     return name.startswith("requirements") and name.endswith((".txt", ".in"))
 
 
 class Catalog:
-    def __init__(self, doc=None):
+    def __init__(self, doc: dict[str, Any] | None = None) -> None:
         doc = doc or load_ref("common/sdk-catalog.yaml")
         self.sdks = {s["id"]: s for s in doc["sdks"]}
         self.npm, self.pypi, self.maven = {}, {}, {}
@@ -59,16 +62,16 @@ class Catalog:
 
 
 class Detector:
-    def __init__(self, catalog=None):
+    def __init__(self, catalog: Catalog | None = None) -> None:
         self.cat = catalog or Catalog()
         self.hits = []
 
-    def add(self, sdk, rel, no, via, match, line, dev=False):
+    def add(self, sdk: str, rel: str, no: int, via: str, match: str, line: str, dev: bool = False) -> None:
         self.hits.append({"sdk": sdk, "file": rel, "line": no, "via": via, "match": match,
                           "snippet": snippet(line), "dev": dev, "in_test": is_test_path(rel)})
 
     # -------------------------------------------------------------- manifests
-    def package_json(self, rel, lines):
+    def package_json(self, rel: str, lines: list[str]) -> None:
         try:
             doc = json.loads("\n".join(lines))
         except ValueError:
@@ -83,7 +86,7 @@ class Detector:
                 no = next((i for i, l in enumerate(lines, 1) if key.search(l)), 1)
                 self.add(sdk, rel, no, "npm", name, lines[no - 1], dev=section == "devDependencies")
 
-    def python_deps(self, rel, lines, quoted):
+    def python_deps(self, rel: str, lines: list[str], quoted: bool) -> None:
         for no, line in enumerate(lines, 1):
             if line.lstrip().startswith("#"):
                 continue
@@ -97,7 +100,7 @@ class Detector:
                     self.add(sdk, rel, no, "pypi", name, line)
                     break
 
-    def gradle(self, rel, lines):
+    def gradle(self, rel: str, lines: list[str]) -> None:
         for no, line in enumerate(lines, 1):
             if line.lstrip().startswith("//"):
                 continue
@@ -110,7 +113,7 @@ class Detector:
             if coord:
                 self.add(self.cat.maven[coord], rel, no, "maven", coord, line)
 
-    def pom(self, rel, lines):
+    def pom(self, rel: str, lines: list[str]) -> None:
         group = None
         for no, line in enumerate(lines, 1):
             for tag, value in POM_TAG_RE.findall(line):
@@ -124,7 +127,7 @@ class Detector:
                 group = None
 
     # ----------------------------------------------------------- source files
-    def source(self, rel, lines):
+    def source(self, rel: str, lines: list[str]) -> None:
         for no, line in enumerate(lines, 1):
             if len(line) > MAX_LINE_CHARS:
                 continue
@@ -142,7 +145,7 @@ class Detector:
                         seen.add(sdk)
                         self.add(sdk, rel, no, "code", m.group(0)[:80], line)
 
-    def scan_file(self, rel, path):
+    def scan_file(self, rel: str, path: Path) -> None:
         lines = read_lines(path)
         name = Path(rel).name
         if name == "package.json":
@@ -158,7 +161,7 @@ class Detector:
         else:
             self.source(rel, lines)
 
-    def scan(self, root):
+    def scan(self, root: str | Path) -> dict[str, Any]:
         files = 0
         for rel, path in walk(root):
             files += 1
@@ -179,7 +182,7 @@ class Detector:
         return {"tool": "detect_sdks", "files_scanned": files, "sdks": sdks}
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("repo")
     ap.add_argument("--out")

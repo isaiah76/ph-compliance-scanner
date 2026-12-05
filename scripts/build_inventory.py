@@ -13,12 +13,15 @@ Writes to DIR (default REPO/ph-compliance-report/):
 Local only: reads files, makes no network calls.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -30,7 +33,7 @@ from find_personal_data import Scanner  # noqa: E402
 EVIDENCE_CAP = 50  # per category in inventory.json; full lists stay in personal_data.json
 
 
-def git_commit(repo):
+def git_commit(repo: str | Path) -> tuple[str | None, str | None]:
     """Return (commit sha, branch) read from .git files, or (None, None)."""
     git = Path(repo) / ".git"
     try:
@@ -59,14 +62,14 @@ def git_commit(repo):
     return None, branch
 
 
-def plugin_version():
+def plugin_version() -> str | None:
     try:
         return json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
     except (OSError, ValueError, KeyError):
         return None
 
 
-def categories_view(findings, classification):
+def categories_view(findings: list[dict[str, Any]], classification: dict[str, Any]) -> list[dict[str, Any]]:
     by_cat = {}
     for f in findings:
         by_cat.setdefault(f["category"], []).append(f)
@@ -92,7 +95,7 @@ def categories_view(findings, classification):
     return out
 
 
-def signals_view(signals):
+def signals_view(signals: list[dict[str, Any]]) -> dict[str, dict[str, list[dict[str, Any]]]]:
     groups = {}
     for s in signals:
         if s["signal"] == "outbound_url":
@@ -102,7 +105,7 @@ def signals_view(signals):
     return groups
 
 
-def hosts_view(signals, catalog):
+def hosts_view(signals: list[dict[str, Any]], catalog: Catalog) -> list[dict[str, Any]]:
     sdk_hosts = {h.lower(): s["id"] for s in catalog.sdks.values() for h in s.get("script_hosts") or []}
     hosts = {}
     for s in signals:
@@ -117,7 +120,7 @@ def hosts_view(signals, catalog):
     return sorted(hosts.values(), key=lambda h: (-h["outside_tests"], h["host"]))
 
 
-def build(repo, jurisdiction="ph"):
+def build(repo: str | Path, jurisdiction: str = "ph") -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     repo = Path(repo).resolve()
     catalog = Catalog()
     pd = Scanner().scan(repo)
@@ -147,7 +150,7 @@ def build(repo, jurisdiction="ph"):
     return inventory, pd, sdks, consent
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("repo")
     ap.add_argument("--out-dir")

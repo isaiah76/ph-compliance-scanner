@@ -10,10 +10,13 @@ context: log, form, api, model, code or permission) and "signals"
 Local only: reads files, makes no network calls.
 """
 
+from __future__ import annotations
+
 import argparse
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -25,7 +28,7 @@ HOST_RE = re.compile(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 
 
 class Category:
-    def __init__(self, spec):
+    def __init__(self, spec: dict[str, Any]) -> None:
         self.id = spec["id"]
         self.log_only = bool(spec.get("log_only"))
         self.tokens = compile_tokens(spec.get("field_names"))
@@ -34,14 +37,14 @@ class Category:
         perms = spec.get("permissions") or []
         self.perms = compile_any([re.escape(p) for p in perms], 0)
 
-    def name_match(self, name):
+    def name_match(self, name: str) -> bool:
         if self.exact and self.exact.match(name):
             return True
         return bool(self.tokens and self.tokens.search(name))
 
 
 class Scanner:
-    def __init__(self, categories=None, signals=None):
+    def __init__(self, categories: dict[str, Any] | None = None, signals: dict[str, Any] | None = None) -> None:
         categories = categories or load_ref("common/data-categories.yaml")
         signals = signals or load_ref("common/code-signals.yaml")
         self.contexts = [
@@ -60,20 +63,20 @@ class Scanner:
             })
         self._name_cache = {}
 
-    def context(self, rel, line):
+    def context(self, rel: str, line: str) -> str:
         for cid, line_re, path_re in self.contexts:
             if (line_re and line_re.search(line)) or (path_re and path_re.search(rel)):
                 return cid
         return "code"
 
-    def categories_for_name(self, name):
+    def categories_for_name(self, name: str) -> tuple[Category, ...]:
         hit = self._name_cache.get(name)
         if hit is None:
             hit = tuple(c for c in self.categories if c.name_match(name))
             self._name_cache[name] = hit
         return hit
 
-    def scan_line(self, rel, line):
+    def scan_line(self, rel: str, line: str) -> list[tuple[Category, str, str]]:
         """Return [(category, via, match)] for one line."""
         hits = {}
         names = names_in(line)
@@ -94,7 +97,7 @@ class Scanner:
                     hits[cat.id] = (cat, "permission", m.group(0))
         return list(hits.values())
 
-    def scan_file(self, rel, path):
+    def scan_file(self, rel: str, path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         findings, signals = [], []
         in_test = is_test_path(rel)
         for sig in self.signals:
@@ -134,7 +137,7 @@ class Scanner:
                 signals.append(item)
         return findings, signals
 
-    def scan(self, root):
+    def scan(self, root: str | Path) -> dict[str, Any]:
         findings, signals, files = [], [], 0
         for rel, path in walk(root):
             files += 1
@@ -145,7 +148,7 @@ class Scanner:
                 "findings": findings, "signals": signals}
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("repo")
     ap.add_argument("--out")
