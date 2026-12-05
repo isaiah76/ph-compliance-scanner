@@ -41,6 +41,7 @@ class Doc:
     title: str
     furniture: list[str] = field(default_factory=list)  # extra page-edge patterns
     annex: str | None = None  # exact line that starts a trailing annex/table
+    fn_cont: dict[int, int] = field(default_factory=dict)  # page -> bottom lines continuing previous footnote
 
 
 DOCS = [
@@ -65,7 +66,7 @@ DOCS = [
         "NPC Circular No. 2022-04 — Registration of Personal Data Processing Systems and DPOs"),
     Doc("npc-circ-2023-04", "NPC-Circular-No.-2023-04_Guidelines-on-Consent_07Nov2023.pdf",
         "regulations/npc-circular-2023-04.md",
-        "NPC Circular No. 2023-04 — Guidelines on Consent"),
+        "NPC Circular No. 2023-04 — Guidelines on Consent", fn_cont={12: 5}),
     Doc("npc-circ-2023-06", "NPC-Circular-Repeal-16-01-Signed.pdf",
         "regulations/npc-circular-2023-06.md",
         "NPC Circular No. 2023-06 — Security of Personal Data in the Government and the Private Sector"),
@@ -130,10 +131,15 @@ def strip_furniture(pages, patterns, log):
     return out
 
 
-def split_footnotes(pages, log):
+def split_footnotes(pages, log, fn_cont):
     """Pull page-bottom footnote blocks whose numbers continue the doc's footnote sequence."""
     expected, notes, body = 1, [], []
     for i, lines in enumerate(pages, 1):
+        if i in fn_cont:  # unnumbered tail of the previous page's last footnote
+            k = len(lines) - fn_cont[i]
+            notes[-1].extend(lines[k:])
+            log.append(f"p{i}: moved {fn_cont[i]} line(s) continuing footnote to Footnotes")
+            lines = lines[:k]
         # earliest line in the page's last 25 that starts the next expected footnote
         cut = next((j for j in range(max(0, len(lines) - 25), len(lines))
                     if (m := FOOTNOTE_RE.match(lines[j])) and expected <= int(m.group(1)) <= expected + 5
@@ -186,7 +192,7 @@ def convert(doc: Doc, raw_dir: Path) -> tuple[str, list[str]]:
     log: list[str] = []
     pages = pdf_pages(raw_dir / doc.raw)
     pages = strip_furniture(pages, FOOTER_COMMON + doc.furniture, log)
-    body_pages, notes = split_footnotes(pages, log)
+    body_pages, notes = split_footnotes(pages, log, doc.fn_cont)
     lines = [ln for p in body_pages for ln in p]
 
     out = [f"# {doc.title}", "",

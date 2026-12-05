@@ -290,6 +290,7 @@
 - p9: moved footnote(s) 15–17 to Footnotes
 - p10: moved footnote(s) 18–20 to Footnotes
 - p11: moved footnote(s) 21–21 to Footnotes
+- p12: moved 5 line(s) continuing footnote to Footnotes
 - sections: 27 (1–27), footnotes: 20
 
 ## npc-circ-2023-06 → references/ph/regulations/npc-circular-2023-06.md

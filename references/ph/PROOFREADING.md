@@ -25,6 +25,7 @@ The converter moved page-bottom footnotes to `## Footnotes` at the end of each f
 
 - [ ] IRR-AMENDED: 26 footnotes (PDF pages 3, 8, 9, 12, 15–19, 21–25).
 - [ ] NPC-CIRC-2023-04: 20 extracted, numbered 1–21. In the PDF text layer, footnote 16 is fused onto footnote 15: "15 JVA v. UXXX, NPC Case No 19-498, at 8. 16Id." Check it on PDF page 9.
+- [x] NPC-CIRC-2023-04 footnote 21 continues onto PDF page 12 as 5 unnumbered lines. The converter now moves them to the footnote (setting `fn_cont={12: 5}`). They had leaked into the body of Sec. 18.
 - [ ] NPC-CIRC-2023-06: 3 footnotes (vendor web references on USB/device control).
 - [ ] NPC-ADV-2023-01: 1 footnote. NPC-ADV-2024-03: 20 footnotes.
 - [ ] URLs that wrap across lines in footnotes now contain a space, e.g. "https://www.privacy.gov.ph/wp- content/…" (NPC-CIRC-2023-04 footnotes 4, 7, 8, 11). Footnotes are not cited, so this is cosmetic.
@@ -51,6 +52,16 @@ Superscript markers come out of the PDF as digits attached to the preceding word
 - [ ] Hyphens at line ends are real hyphens, not word splits: "non-", "re-", "age-", "child-", "On-", "decision-", "web-", "straight-", "17-" + "01". Quotes across a line break must keep the hyphen.
 - [ ] The NPC letterhead on page 1 (address, contact lines) is kept in the preamble of the NPC issuances.
 
-## 7. Not cross-checked
+## 7. OCR errors in the RA 10173 text layer
 
-- [ ] The RA 10173 text comes from the NPC-hosted PDF only. It has not been compared with the Official Gazette text.
+The NPC-hosted RA PDF is a scan with an OCR text layer, and these words are misread. Quotes for citations must avoid them, or cite the parallel IRR provision instead.
+
+- [ ] `ra-10173.md:132` Sec. 3(l)(3): "cm-rent" (probably "current").
+- [ ] `ra-10173.md:252` Sec. 7: "winch" (probably "which").
+- [ ] `ra-10173.md:295` Sec. 7 and `:423` Sec. 11(f): "further,That" (missing space).
+- [ ] `ra-10173.md:422` Sec. 11(f): "lie processed" (probably "be processed").
+- [ ] `ra-10173.md:595` Sec. 16(d): "shall he informed" (probably "be").
+- [ ] `ra-10173.md:939` Sec. 32 and `:994` Sec. 34: "shall he" (probably "be").
+- [ ] `ra-10173.md:972` Sec. 36: "lie or she" (probably "he or she").
+- [ ] The RA text has not been compared with the Official Gazette text. Other OCR errors may remain: these were found only by a scan for words that occur once in the corpus.
+- [x] NPC-CIRC-16-03 Sec. 13: "particulary" appears as printed in the source (a typo in the original, not OCR).

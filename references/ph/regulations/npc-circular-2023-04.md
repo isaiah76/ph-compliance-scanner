@@ -634,11 +634,6 @@ Section 16(c)(6) of the DPA;
 
 B. A PIC shall ensure that there are safeguards against the harms of extensive profiling
 such as discriminatory outcomes and infringement on the right to fair treatment; and
-copy-of-the-2022-national-ethical-guidelines-for-research-involving-human-participants-is-now-available and National
-Ethical Guidelines for Health and Health-Related Research 2017, available at https://ethics.healthresearch.ph/
-index.php/references; (2) DOST, DOH, CHED, and UP Manila, Joint Memorandum 2012-001 - Requirement for Ethical
-Review of Health Research Involving Human Participants, available at https://ethics.healthresearch.ph/index.php/2012-04-
-19-05-10-10/170-joint-memo-2012-001.
 
 C. A PIC shall obtain the consent of the data subject when automated processing is the
 sole basis for a decision that produces legal effects on or may significantly affect the
@@ -806,4 +801,4 @@ Deputy Privacy Commissioner Deputy Privacy Commissioner
 
 20 Ibid.
 
-21 See among others: (1) Philippine Health Research Ethics Board, National Ethical Guidelines for Research Involving Human Participants 2022, available at https://ethics.healthresearch.ph/index.php/2012-04-19-05-10-10/451-the-advance-
+21 See among others: (1) Philippine Health Research Ethics Board, National Ethical Guidelines for Research Involving Human Participants 2022, available at https://ethics.healthresearch.ph/index.php/2012-04-19-05-10-10/451-the-advance- copy-of-the-2022-national-ethical-guidelines-for-research-involving-human-participants-is-now-available and National Ethical Guidelines for Health and Health-Related Research 2017, available at https://ethics.healthresearch.ph/ index.php/references; (2) DOST, DOH, CHED, and UP Manila, Joint Memorandum 2012-001 - Requirement for Ethical Review of Health Research Involving Human Participants, available at https://ethics.healthresearch.ph/index.php/2012-04- 19-05-10-10/170-joint-memo-2012-001.
