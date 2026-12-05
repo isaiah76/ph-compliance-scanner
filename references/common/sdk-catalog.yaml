@@ -594,7 +594,7 @@ sdks:
     notes: "GTM itself keeps only diagnostics; the tags it loads collect data. Check the container for what it loads."
     packages:
       npm: ["react-gtm-module", "@next/third-parties"]
-    script_hosts: ["www.googletagmanager.com"]
+    script_hosts: []  # same host serves gtag.js (GA4); detect GTM by gtm.js or container ID
     line_patterns:
       - 'googletagmanager\.com/gtm\.js|\bGTM-[A-Z0-9]{4,}\b'
 
