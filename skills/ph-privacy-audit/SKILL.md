@@ -2,26 +2,87 @@
 name: ph-privacy-audit
 description: Scan the current codebase for personal data collection, storage, logging and sharing, map it to Philippine Data Privacy Act (RA 10173), IRR and NPC obligations, and write a gap report with file:line evidence and verbatim legal citations. Use when the user asks for a Philippine data privacy audit, DPA/NPC gap analysis, or a privacy notice draft for a PH app.
 license: Apache-2.0
-compatibility: Requires Python 3 (standard library only). Runs locally; makes no network calls.
+compatibility: Requires Python 3.9+ (standard library only). Runs locally; makes no network calls.
+allowed-tools: Read Grep Glob Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*)
 ---
 
 # PH Privacy Audit
 
-> Status: stub (Milestone 0). The workflow is implemented in Milestone 4.
-
-## Purpose
-
-Produce a technical gap analysis of the scanned code against Philippine data privacy obligations, plus an optional draft privacy notice.
+Produce a technical gap analysis of the scanned code against data privacy obligations for one jurisdiction (default `ph`), plus an optional draft privacy notice.
 
 ## Hard rules
 
-1. Use legal text only from the bundled reference files. Never quote or cite law from memory.
-2. Never state that code is "compliant" or "non-compliant". Report "possible gaps" and "no evidence found of …".
-3. Stay local. Make no network calls and send no code or data anywhere.
-4. Every finding cites at least one `file:line`, or is listed as an organizational question.
-5. Every legal basis cites instrument + section and a short quote found verbatim in the bundled reference file.
-6. Every report ends with a disclaimer: this is not legal advice and needs review by a qualified person (DPO or lawyer).
+1. Use legal text only from the bundled files under `references/`. Never quote or cite law from memory. Legal basis quotes in the report are copied by the renderer from `obligations.yaml`; never type a quote yourself.
+2. Never write "compliant", "non-compliant", "violates" or "in compliance". Write "possible gap", "no evidence found of …".
+3. Stay local. Make no network calls. Do not send code or data anywhere. Do not install anything.
+4. Every finding cites at least one `file:line` from the scanned repo. Obligations that code cannot show go to "Questions for your organization" (the renderer adds them).
+5. Only obligations with `status: approved` are evaluated.
+6. Every report ends with the disclaimer that it is not legal advice (the renderer adds it).
+
+## Paths
+
+- `SKILL_DIR` = `${CLAUDE_SKILL_DIR}` (the directory containing this file). If that text was not replaced with a path, use the directory you loaded this file from.
+- `SCRIPTS` = `SKILL_DIR/scripts`, `REFS` = `SKILL_DIR/references`, `AGENTS` = `SKILL_DIR/agents`.
+- `REPO` = the path the user gave, else the current working directory. Use absolute paths.
+- `J` = the jurisdiction the user asked for, else `ph`. It must have `REFS/J/obligations.yaml`.
+- `OUT` = `REPO/ph-compliance-report`.
 
 ## Workflow
 
-TODO (M4): scanner, privacy checker, verifier, then optional notice drafter. Output goes to `./ph-compliance-report/`.
+Tell the user in one line that the scan runs locally and that results go to `OUT`.
+
+### 1. Deterministic scan
+
+```bash
+python3 SCRIPTS/build_inventory.py REPO --out-dir OUT --jurisdiction J
+```
+
+This writes `inventory.json`, `personal_data.json`, `sdks.json` and `consent.json` to `OUT`. If it fails, stop and show the error.
+
+### 2. Scanner review
+
+Run the **ph-scanner** subagent. Its task prompt must give the absolute values of `REPO`, `OUT`, `SKILL_DIR` and `J`. It reads the script output and the code, then writes `OUT/scanner_review.json`.
+
+### 3. Privacy check
+
+Run the **ph-privacy-checker** subagent with the same paths. It evaluates every approved, non-organizational obligation in `REFS/J/obligations.yaml` and writes `OUT/findings.candidate.json`.
+
+### 4. Verification
+
+Run the **ph-verifier** subagent with the same paths. It re-checks every finding against the code and writes `OUT/findings.json`.
+
+### 5. Render
+
+```bash
+python3 SCRIPTS/render_report.py REPO --out-dir OUT --jurisdiction J
+```
+
+If it exits with status 1, it lists the problems. Send them to the ph-verifier subagent to fix `OUT/findings.json`, then render again. Stop after 2 failed attempts and show the problems to the user.
+
+### 6. Privacy notice (only if the user asked for one)
+
+Run the **ph-notice-drafter** subagent with the same paths. It writes `OUT/privacy-notice.md`.
+
+### 7. Reply to the user
+
+- Paths of `report.md`, `report.json` and, if made, `privacy-notice.md`.
+- Count of possible gaps by severity and the titles of the high-severity ones.
+- One line: the report is a technical gap analysis, not legal advice; a DPO or lawyer should review it.
+
+Do not paste the whole report into the chat.
+
+## Running the subagents
+
+- In Claude Code with this plugin installed, the subagent types are `ph-compliance-scanner-skill:ph-scanner`, `ph-compliance-scanner-skill:ph-privacy-checker`, `ph-compliance-scanner-skill:ph-verifier` and `ph-compliance-scanner-skill:ph-notice-drafter`. Run them one after another; each step needs the previous file.
+- If those subagents are not available (manual install, other tools), do each step yourself: read `AGENTS/<name>.md` and follow its instructions, using the same paths.
+
+## Output files in `OUT`
+
+| File | Written by |
+|---|---|
+| `inventory.json`, `personal_data.json`, `sdks.json`, `consent.json` | `build_inventory.py` |
+| `scanner_review.json` | ph-scanner |
+| `findings.candidate.json` | ph-privacy-checker |
+| `findings.json` | ph-verifier |
+| `report.md`, `report.json` | `render_report.py` |
+| `privacy-notice.md` | ph-notice-drafter (on request) |
