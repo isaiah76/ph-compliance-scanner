@@ -51,6 +51,27 @@ class DataFileTests(unittest.TestCase):
                 self.assertTrue(set(entry["basis"]) <= set(doc["bases"]))
                 self.assertIn(entry["status"], {"draft", "approved"})
 
+    def test_sdk_catalog_shape(self):
+        cats = {c["id"] for c in load_file(ROOT / "references/common/data-categories.yaml")["categories"]}
+        sdks = load_file(ROOT / "references/common/sdk-catalog.yaml")["sdks"]
+        ids = [s["id"] for s in sdks]
+        self.assertEqual(len(ids), len(set(ids)))
+        purposes = {"analytics", "advertising", "attribution", "session_replay",
+                    "crash_reporting", "auth", "payments", "maps", "chat", "push",
+                    "messaging", "tag_manager", "cmp"}
+        for sdk in sdks:
+            with self.subTest(sdk=sdk["id"]):
+                self.assertIn(sdk["purpose"], purposes)
+                self.assertIsInstance(sdk["tracker"], bool)
+                self.assertTrue(set(sdk["data_categories"]) <= cats)
+                self.assertTrue(sdk["region"])
+                self.assertTrue(sdk["sources"])
+                self.assertTrue(all(u.startswith("https://") for u in sdk["sources"]))
+                self.assertTrue(set(sdk["packages"] or {}) <= {"npm", "pypi", "maven"})
+                for maven in (sdk["packages"] or {}).get("maven", []):
+                    self.assertRegex(maven, r"^[\w.-]+:[\w.-]+$")
+                self.assertTrue(sdk["packages"] or sdk["script_hosts"] or sdk["line_patterns"])
+
 
 if __name__ == "__main__":
     unittest.main()

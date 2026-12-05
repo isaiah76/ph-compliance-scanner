@@ -1,0 +1,645 @@
+# Third-party SDK catalog (jurisdiction-neutral).
+#
+# Read by scripts/detect_sdks.py and scripts/detect_consent_flow.py.
+#
+# Fields:
+#   id, name, vendor
+#   purpose        analytics | advertising | attribution | session_replay |
+#                  crash_reporting | auth | payments | maps | chat | push |
+#                  messaging | tag_manager | cmp
+#   tracker        true if it should not load before consent on the web
+#                  (analytics, ads, replay, tag managers). Used by
+#                  detect_consent_flow.py.
+#   data_categories  ids from data-categories.yaml that the vendor's own docs
+#                  say the SDK collects by default or by design. Not a full
+#                  list: the app can send more.
+#   region         where the vendor says it processes or stores data, from
+#                  the cited source. "not stated" when the source is silent.
+#   sources        vendor documentation the two fields above come from
+#                  (checked 2026-12-06).
+#   packages       exact package identifiers. npm and pypi names; maven is
+#                  "group:artifact" (also matches Gradle).
+#   script_hosts   hosts that serve the SDK or receive its traffic.
+#   line_patterns  Python regexes (case-insensitive) for init calls or
+#                  imports in source files.
+#
+# A package or host match is evidence the SDK is present. It is not
+# evidence of what data the app actually sends.
+
+version: 1
+
+sdks:
+
+  # --------------------------------------------------------------- analytics
+  - id: google_analytics
+    name: Google Analytics 4 (gtag.js)
+    vendor: Google
+    purpose: analytics
+    tracker: true
+    data_categories: [ip_address, device_id, geolocation, behavioral]
+    region: "not stated per country; EU, Swiss and UK traffic is first collected on servers in those regions"
+    sources:
+      - https://support.google.com/analytics/answer/12017362?hl=en
+      - https://support.google.com/analytics/answer/16871531?hl=en
+      - https://support.google.com/analytics/answer/12002752
+    packages:
+      npm: ["react-ga4", "vue-gtag", "ga-gtag"]
+    script_hosts: ["www.google-analytics.com", "region1.google-analytics.com"]
+    line_patterns:
+      - 'gtag\(\s*["\x27]config["\x27]\s*,\s*["\x27]G-'
+      - 'googletagmanager\.com/gtag/js'
+      - '\bReactGA\.initialize\('
+
+  - id: firebase_analytics
+    name: Google Analytics for Firebase
+    vendor: Google
+    purpose: analytics
+    tracker: true
+    data_categories: [device_id, geolocation, behavioral]
+    region: "not stated"
+    sources:
+      - https://support.google.com/firebase/answer/6318039?hl=en
+      - https://support.google.com/analytics/answer/11582702
+    packages:
+      npm: ["@react-native-firebase/analytics"]
+      maven: ["com.google.firebase:firebase-analytics", "com.google.firebase:firebase-analytics-ktx"]
+    script_hosts: ["firebase.googleapis.com", "app-measurement.com"]
+    line_patterns:
+      - 'firebase/analytics|\bgetAnalytics\('
+      - 'FirebaseAnalytics\.getInstance\(|Firebase\.analytics'
+
+  - id: mixpanel
+    name: Mixpanel
+    vendor: Mixpanel
+    purpose: analytics
+    tracker: true
+    data_categories: [ip_address, geolocation, device_id, behavioral]
+    region: "US by default; EU and India residency per project"
+    sources:
+      - https://docs.mixpanel.com/docs/data-structure/property-reference/default-properties
+      - https://docs.mixpanel.com/docs/tracking-best-practices/geolocation
+      - https://docs.mixpanel.com/docs/privacy/eu-residency
+    packages:
+      npm: ["mixpanel-browser", "mixpanel", "mixpanel-react-native"]
+      pypi: ["mixpanel"]
+      maven: ["com.mixpanel.android:mixpanel-android"]
+    script_hosts: ["cdn.mxpnl.com", "api.mixpanel.com", "api-eu.mixpanel.com", "api-in.mixpanel.com"]
+    line_patterns:
+      - '\bmixpanel\.init\(|MixpanelAPI\.getInstance\(|\bMixpanel\(\s*["\x27]'
+
+  - id: amplitude
+    name: Amplitude
+    vendor: Amplitude
+    purpose: analytics
+    tracker: true
+    data_categories: [ip_address, geolocation, device_id, behavioral]
+    region: "US by default; EU (Frankfurt) for projects created in Amplitude EU"
+    sources:
+      - https://help.amplitude.com/hc/en-us/articles/215562387-User-property-definitions
+      - https://amplitude.com/docs/sdks/analytics/ios/ios-sdk
+      - https://amplitude.com/security-and-privacy
+    packages:
+      npm: ["@amplitude/analytics-browser", "@amplitude/analytics-node", "@amplitude/analytics-react-native", "amplitude-js"]
+      pypi: ["amplitude-analytics"]
+      maven: ["com.amplitude:analytics-android", "com.amplitude:android-sdk"]
+    script_hosts: ["cdn.amplitude.com", "api2.amplitude.com", "api.eu.amplitude.com"]
+    line_patterns:
+      - '\bamplitude\.(init|getInstance)\(|from\s+amplitude\s+import|\bAmplitude\(\s*["\x27]'
+
+  - id: segment
+    name: Segment
+    vendor: Twilio Segment
+    purpose: analytics
+    tracker: true
+    data_categories: [ip_address, device_id, behavioral]
+    region: "US West by default; EU West for EU workspaces"
+    sources:
+      - https://segment.com/docs/guides/regional-segment/
+      - https://developer.segment.com/docs/connections/spec/common
+    packages:
+      npm: ["@segment/analytics-next", "@segment/analytics-node", "@segment/analytics-react-native", "analytics-node"]
+      pypi: ["segment-analytics-python", "analytics-python"]
+      maven: ["com.segment.analytics.android:analytics", "com.segment.analytics.kotlin:android"]
+    script_hosts: ["cdn.segment.com", "api.segment.io", "events.eu1.segmentapis.com"]
+    line_patterns:
+      - '\banalytics\.load\(|AnalyticsBrowser\.load\(|analytics\.write_key'
+
+  - id: posthog
+    name: PostHog
+    vendor: PostHog
+    purpose: analytics
+    tracker: true
+    data_categories: [ip_address, geolocation, behavioral]
+    region: "US (Virginia) or EU (Frankfurt) cloud, chosen per project; self-hosting possible"
+    sources:
+      - https://posthog.com/docs/privacy/data-collection
+      - https://posthog.com/docs/privacy/gdpr-compliance
+    packages:
+      npm: ["posthog-js", "posthog-node", "posthog-react-native"]
+      pypi: ["posthog"]
+      maven: ["com.posthog:posthog-android"]
+    script_hosts: ["us.i.posthog.com", "eu.i.posthog.com", "app.posthog.com", "us-assets.i.posthog.com", "eu-assets.i.posthog.com"]
+    line_patterns:
+      - '\bposthog\.init\(|PostHogAndroid\.setup\(|\bPosthog\(\s*["\x27]'
+
+  # ------------------------------------------------------------- advertising
+  - id: meta_pixel
+    name: Meta Pixel / Facebook SDK
+    vendor: Meta
+    purpose: advertising
+    tracker: true
+    data_categories: [ip_address, online_identifier, behavioral]
+    region: "not stated"
+    sources:
+      - https://developers.facebook.com/docs/meta-pixel/
+      - https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/customer-information-parameters/
+    packages:
+      npm: ["react-facebook-pixel", "react-native-fbsdk-next"]
+      pypi: ["facebook-business"]
+      maven: ["com.facebook.android:facebook-android-sdk", "com.facebook.android:facebook-core"]
+    script_hosts: ["connect.facebook.net"]
+    line_patterns:
+      - '\bfbq\(\s*["\x27]init["\x27]'
+      - 'connect\.facebook\.net/[^"\x27]*/fbevents\.js'
+      - 'AppEventsLogger\.(newLogger|activateApp)\('
+
+  - id: google_mobile_ads
+    name: Google Mobile Ads SDK (AdMob)
+    vendor: Google
+    purpose: advertising
+    tracker: true
+    data_categories: [ip_address, device_id, geolocation, behavioral]
+    region: "not stated"
+    sources:
+      - https://developers.google.com/admob/android/privacy/play-data-disclosure
+      - https://developers.google.com/admob/ios/privacy/data-disclosure
+    packages:
+      npm: ["react-native-google-mobile-ads"]
+      maven: ["com.google.android.gms:play-services-ads", "com.google.android.gms:play-services-ads-lite"]
+    script_hosts: ["pagead2.googlesyndication.com", "googleads.g.doubleclick.net"]
+    line_patterns:
+      - 'MobileAds\.initialize\(|\bAdView\b|InterstitialAd\.load\('
+      - 'com\.google\.android\.gms\.ads\.APPLICATION_ID'
+
+  - id: tiktok_pixel
+    name: TikTok Pixel
+    vendor: TikTok
+    purpose: advertising
+    tracker: true
+    data_categories: [ip_address, online_identifier, behavioral]
+    region: "not stated"
+    sources:
+      - https://ads.tiktok.com/resources/help/article/tiktok-pixel
+      - https://ads.tiktok.com/resources/help/article/how-to-use-cookies-with-tiktok-pixel
+    packages:
+    script_hosts: ["analytics.tiktok.com"]
+    line_patterns:
+      - '\bttq\.(load|page|track)\('
+      - 'analytics\.tiktok\.com/i18n/pixel'
+
+  - id: appsflyer
+    name: AppsFlyer
+    vendor: AppsFlyer
+    purpose: attribution
+    tracker: true
+    data_categories: [device_id, ip_address, geolocation, behavioral]
+    region: "not stated"
+    sources:
+      - https://dev.appsflyer.com/hc/docs/preserve-user-privacy-android
+      - https://support.appsflyer.com/hc/en-us/articles/207032086--Preparing-for-the-App-Store-review-iOS-14-implications
+    packages:
+      npm: ["react-native-appsflyer"]
+      maven: ["com.appsflyer:af-android-sdk"]
+    script_hosts: ["websdk.appsflyer.com"]
+    line_patterns:
+      - 'AppsFlyerLib\.getInstance\(\)|appsFlyer\.initSdk\('
+
+  - id: adjust
+    name: Adjust
+    vendor: Adjust
+    purpose: attribution
+    tracker: true
+    data_categories: [device_id, ip_address]
+    region: "chosen by URL strategy setting (for example EU, US or Turkey data residency)"
+    sources:
+      - https://dev.adjust.com/en/sdk/android/features/privacy/
+      - https://help.adjust.com/en/article/google-play-data-safety
+    packages:
+      npm: ["react-native-adjust"]
+      maven: ["com.adjust.sdk:adjust-android"]
+    script_hosts: ["app.adjust.com"]
+    line_patterns:
+      - '\bAdjustConfig\(|Adjust\.(onCreate|initSdk|create)\('
+
+  # ---------------------------------------------------------- session replay
+  - id: hotjar
+    name: Hotjar
+    vendor: Hotjar
+    purpose: session_replay
+    tracker: true
+    data_categories: [ip_address, behavioral]
+    region: "not stated"
+    sources:
+      - https://help.hotjar.com/hc/en-us/articles/36819990621073-Processing-Personal-Data-in-Hotjar
+      - https://help.hotjar.com/hc/en-us/articles/36819957072145-Compliance-FAQs
+    packages:
+      npm: ["@hotjar/browser", "react-hotjar"]
+    script_hosts: ["static.hotjar.com", "script.hotjar.com"]
+    line_patterns:
+      - '\bhjid\b|Hotjar\.init\(|static\.hotjar\.com/c/hotjar-'
+
+  - id: fullstory
+    name: Fullstory
+    vendor: Fullstory
+    purpose: session_replay
+    tracker: true
+    data_categories: [ip_address, geolocation, behavioral]
+    region: "US (NA1) or EU (EU1), chosen per account"
+    sources:
+      - https://help.fullstory.com/hc/en-us/articles/8901113940375-Fullstory-Data-Residency
+      - https://help.fullstory.com/hc/en-us/articles/360020623394-GDPR-FAQs
+    packages:
+      npm: ["@fullstory/browser", "@fullstory/react-native"]
+    script_hosts: ["edge.fullstory.com", "rs.fullstory.com"]
+    line_patterns:
+      - '\bFullStory\.init\(|_fs_org\b|edge\.fullstory\.com/s/fs\.js'
+
+  - id: microsoft_clarity
+    name: Microsoft Clarity
+    vendor: Microsoft
+    purpose: session_replay
+    tracker: true
+    data_categories: [behavioral]
+    region: "Microsoft Azure; country not stated"
+    sources:
+      - https://learn.microsoft.com/en-us/clarity/faq
+      - https://learn.microsoft.com/en-us/clarity/setup-and-installation/data-retention
+    packages:
+      npm: ["@microsoft/clarity"]
+      maven: ["com.microsoft.clarity:clarity"]
+    script_hosts: ["www.clarity.ms"]
+    line_patterns:
+      - 'www\.clarity\.ms/tag/|\bClarity\.(init|initialize)\('
+
+  - id: logrocket
+    name: LogRocket
+    vendor: LogRocket
+    purpose: session_replay
+    tracker: true
+    data_categories: [ip_address, geolocation, behavioral]
+    region: "United States (SaaS)"
+    sources:
+      - https://docs.logrocket.com/docs/q-a
+      - https://docs.logrocket.com/reference/shouldcaptureip
+    packages:
+      npm: ["logrocket", "@logrocket/react-native"]
+      maven: ["com.logrocket:logrocket"]
+    script_hosts: ["cdn.logrocket.io", "cdn.lr-ingest.io", "r.lr-ingest.io"]
+    line_patterns:
+      - '\bLogRocket\.init\('
+
+  # --------------------------------------------------------- crash reporting
+  - id: sentry
+    name: Sentry
+    vendor: Sentry
+    purpose: crash_reporting
+    tracker: false
+    data_categories: [device_id]
+    region: "US (Iowa) or EU (Frankfurt), chosen per organization"
+    sources:
+      - https://docs.sentry.io/organization/data-storage-location/
+      - https://docs.sentry.io/platforms/dotnet/guides/extensions-logging/data-management/data-collected/
+    notes: "IP address, cookies and logged-in user data are sent only when sendDefaultPii / send_default_pii is enabled (per the .NET page; check the platform's own page)."
+    packages:
+      npm: ["@sentry/browser", "@sentry/node", "@sentry/react", "@sentry/nextjs", "@sentry/vue", "@sentry/react-native"]
+      pypi: ["sentry-sdk"]
+      maven: ["io.sentry:sentry-android", "io.sentry:sentry"]
+    script_hosts: ["browser.sentry-cdn.com", "js.sentry-cdn.com", "ingest.sentry.io", "ingest.de.sentry.io"]
+    line_patterns:
+      - '\bSentry\.init\(|sentry_sdk\.init\(|SentryAndroid\.init\('
+      - 'send_?default_?pii\s*[:=]\s*(true|True)'
+
+  - id: firebase_crashlytics
+    name: Firebase Crashlytics
+    vendor: Google
+    purpose: crash_reporting
+    tracker: false
+    data_categories: [device_id]
+    region: "not stated"
+    sources:
+      - https://firebase.google.com/docs/android/play-data-disclosure
+      - https://firebase.google.com/support/privacy
+    packages:
+      npm: ["@react-native-firebase/crashlytics"]
+      maven: ["com.google.firebase:firebase-crashlytics", "com.google.firebase:firebase-crashlytics-ktx"]
+    script_hosts: []
+    line_patterns:
+      - 'FirebaseCrashlytics\.getInstance\(\)|Firebase\.crashlytics'
+
+  - id: bugsnag
+    name: BugSnag
+    vendor: SmartBear
+    purpose: crash_reporting
+    tracker: false
+    data_categories: [ip_address, device_id]
+    region: "not stated"
+    sources:
+      - https://docs.bugsnag.com/platforms/javascript/automatically-captured-data/
+    packages:
+      npm: ["@bugsnag/js", "@bugsnag/node", "@bugsnag/react-native"]
+      pypi: ["bugsnag"]
+      maven: ["com.bugsnag:bugsnag-android"]
+    script_hosts: ["notify.bugsnag.com", "sessions.bugsnag.com"]
+    line_patterns:
+      - '\bBugsnag\.start\(|bugsnag\.configure\('
+
+  # -------------------------------------------------------------------- auth
+  - id: auth0
+    name: Auth0
+    vendor: Okta
+    purpose: auth
+    tracker: false
+    data_categories: [email, name, credentials]
+    region: "chosen per tenant (Australia, Canada, Europe, Japan, UK, US)"
+    sources:
+      - https://auth0.com/docs/get-started/auth0-overview/create-tenants
+    packages:
+      npm: ["auth0", "@auth0/auth0-react", "@auth0/auth0-spa-js", "@auth0/nextjs-auth0", "react-native-auth0"]
+      pypi: ["auth0-python"]
+      maven: ["com.auth0.android:auth0"]
+    script_hosts: ["cdn.auth0.com"]
+    line_patterns:
+      - '[a-z0-9-]+\.([a-z]{2}\.)?auth0\.com\b'
+
+  - id: firebase_auth
+    name: Firebase Authentication
+    vendor: Google
+    purpose: auth
+    tracker: false
+    data_categories: [ip_address, email, phone, credentials]
+    region: "not stated"
+    sources:
+      - https://firebase.google.com/docs/android/play-data-disclosure
+    packages:
+      npm: ["@react-native-firebase/auth"]
+      maven: ["com.google.firebase:firebase-auth", "com.google.firebase:firebase-auth-ktx"]
+    script_hosts: ["identitytoolkit.googleapis.com"]
+    line_patterns:
+      - 'firebase/auth|\bgetAuth\(|FirebaseAuth\.getInstance\(|firebase_admin\.auth'
+
+  # ---------------------------------------------------------------- payments
+  - id: stripe
+    name: Stripe
+    vendor: Stripe
+    purpose: payments
+    tracker: false
+    data_categories: [financial, ip_address, device_id, email, name]
+    region: "not stated"
+    sources:
+      - https://support.stripe.com/questions/3d-secure-2-device-information
+      - https://docs.stripe.com/radar/integration
+    packages:
+      npm: ["stripe", "@stripe/stripe-js", "@stripe/react-stripe-js", "@stripe/stripe-react-native"]
+      pypi: ["stripe"]
+      maven: ["com.stripe:stripe-android", "com.stripe:stripe-java"]
+    script_hosts: ["js.stripe.com", "api.stripe.com"]
+    line_patterns:
+      - '\bloadStripe\(|\bstripe\.api_key\s*=|js\.stripe\.com/v3'
+
+  - id: paymongo
+    name: PayMongo
+    vendor: PayMongo (Philippines)
+    purpose: payments
+    tracker: false
+    data_categories: [financial, name, email, phone, address]
+    region: "not stated"
+    sources:
+      - https://docs.paymongo.com/reference/the-payment-method-object
+      - https://docs.paymongo.com/docs/payment-acceptance-quick-start
+    notes: "No official SDK package confirmed; detected by API host."
+    packages:
+    script_hosts: ["api.paymongo.com"]
+    line_patterns:
+      - 'api\.paymongo\.com'
+
+  - id: xendit
+    name: Xendit
+    vendor: Xendit
+    purpose: payments
+    tracker: false
+    data_categories: [financial, name, email, phone, address, birthdate]
+    region: "not stated"
+    sources:
+      - https://archive.developers.xendit.co/api-reference/customers/customer-object/
+      - https://docs.xendit.co/docs/how-payments-api-work
+    packages:
+      npm: ["xendit-node"]
+      pypi: ["xendit-python"]
+    script_hosts: ["api.xendit.co", "js.xendit.co"]
+    line_patterns:
+      - 'api\.xendit\.co|js\.xendit\.co|\bnew\s+Xendit\(|import\s+xendit\b'
+
+  - id: paypal
+    name: PayPal
+    vendor: PayPal
+    purpose: payments
+    tracker: false
+    data_categories: [financial, name, email]
+    region: "not stated"
+    sources:
+      - https://developer.paypal.com/sdk/js/save-with-purchase/paypal
+      - https://developer.paypal.com/braintree/docs/guides/hosted-fields/overview/android/v3
+    packages:
+      npm: ["@paypal/paypal-js", "@paypal/react-paypal-js", "@paypal/checkout-server-sdk"]
+      pypi: ["paypal-server-sdk"]
+    script_hosts: ["www.paypal.com", "api-m.paypal.com"]
+    line_patterns:
+      - 'paypal\.com/sdk/js|\bpaypal\.Buttons\('
+
+  # -------------------------------------------------------------------- maps
+  - id: google_maps
+    name: Google Maps Platform
+    vendor: Google
+    purpose: maps
+    tracker: false
+    data_categories: [ip_address, device_id, geolocation]
+    region: "not stated"
+    sources:
+      - https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure
+      - https://developers.google.com/maps/documentation/places/android-sdk/play-data-disclosure
+    packages:
+      npm: ["@react-google-maps/api", "@googlemaps/js-api-loader"]
+      pypi: ["googlemaps"]
+      maven: ["com.google.android.gms:play-services-maps", "com.google.android.libraries.places:places", "com.google.maps.android:maps-compose"]
+    script_hosts: ["maps.googleapis.com"]
+    line_patterns:
+      - 'maps\.googleapis\.com/maps/api|com\.google\.android\.geo\.API_KEY'
+
+  - id: mapbox
+    name: Mapbox
+    vendor: Mapbox
+    purpose: maps
+    tracker: false
+    data_categories: [geolocation, device_id]
+    region: "not stated"
+    sources:
+      - https://docs.mapbox.com/android/maps/guides/
+      - https://docs.mapbox.com/help/dive-deeper/mobile-apps/
+    notes: "Mapbox terms require an in-app opt-out from telemetry."
+    packages:
+      npm: ["mapbox-gl", "@rnmapbox/maps"]
+      maven: ["com.mapbox.maps:android"]
+    script_hosts: ["api.mapbox.com", "events.mapbox.com"]
+    line_patterns:
+      - '\bmapboxgl\.accessToken|MapboxOptions\.accessToken'
+
+  # -------------------------------------------------------- chat and support
+  - id: intercom
+    name: Intercom
+    vendor: Intercom
+    purpose: chat
+    tracker: false
+    data_categories: [name, email, communications, behavioral]
+    region: "US by default; EU (Dublin) or Australia (Sydney) for eligible new workspaces"
+    sources:
+      - https://www.intercom.com/help/en/articles/6124430-regional-data-hosting
+      - https://www.intercom.com/legal/product-privacy-notice
+    packages:
+      npm: ["@intercom/messenger-js-sdk", "react-use-intercom", "@intercom/intercom-react-native"]
+      maven: ["io.intercom.android:intercom-sdk"]
+    script_hosts: ["widget.intercom.io", "js.intercomcdn.com", "api-iam.intercom.io"]
+    line_patterns:
+      - '\bintercomSettings\b|Intercom\(\s*["\x27]boot["\x27]|Intercom\.initialize\('
+
+  # -------------------------------------------------------------------- push
+  - id: onesignal
+    name: OneSignal
+    vendor: OneSignal
+    purpose: push
+    tracker: false
+    data_categories: [device_id, ip_address, geolocation]
+    region: "not stated; docs say EU users' IP addresses are not stored"
+    sources:
+      - https://documentation.onesignal.com/docs/en/data-collected-by-the-onesignal-sdk
+      - https://documentation.onesignal.com/docs/en/handling-personal-data
+    packages:
+      npm: ["react-onesignal", "react-native-onesignal", "@onesignal/node-onesignal"]
+      maven: ["com.onesignal:OneSignal"]
+    script_hosts: ["cdn.onesignal.com", "onesignal.com"]
+    line_patterns:
+      - '\bOneSignal\.(init|initWithContext)\('
+
+  - id: firebase_messaging
+    name: Firebase Cloud Messaging
+    vendor: Google
+    purpose: push
+    tracker: false
+    data_categories: [device_id]
+    region: "not stated"
+    sources:
+      - https://firebase.google.com/docs/android/play-data-disclosure
+    packages:
+      npm: ["@react-native-firebase/messaging"]
+      maven: ["com.google.firebase:firebase-messaging", "com.google.firebase:firebase-messaging-ktx"]
+    script_hosts: ["fcm.googleapis.com"]
+    line_patterns:
+      - 'firebase/messaging|\bgetMessaging\(|FirebaseMessaging\.getInstance\(|firebase_admin\.messaging'
+
+  # ---------------------------------------------------------- email and SMS
+  - id: twilio
+    name: Twilio
+    vendor: Twilio
+    purpose: messaging
+    tracker: false
+    data_categories: [phone, communications]
+    region: "US1 by default; IE1 and AU1 regions for some products"
+    sources:
+      - https://www.twilio.com/docs/global-infrastructure/understanding-twilio-regions
+    packages:
+      npm: ["twilio"]
+      pypi: ["twilio"]
+      maven: ["com.twilio.sdk:twilio"]
+    script_hosts: ["api.twilio.com"]
+    line_patterns:
+      - 'from\s+twilio\.rest\s+import|require\(\s*["\x27]twilio["\x27]\s*\)|Twilio\.init\('
+
+  - id: sendgrid
+    name: Twilio SendGrid
+    vendor: Twilio
+    purpose: messaging
+    tracker: false
+    data_categories: [email, communications]
+    region: "global (outside the EU) by default; EU only for EU subusers on api.eu.sendgrid.com"
+    sources:
+      - https://www.twilio.com/docs/sendgrid/data-residency/faq
+      - https://www.twilio.com/docs/sendgrid/data-residency/locations-eu
+    packages:
+      npm: ["@sendgrid/mail"]
+      pypi: ["sendgrid"]
+      maven: ["com.sendgrid:sendgrid-java"]
+    script_hosts: ["api.sendgrid.com", "api.eu.sendgrid.com"]
+    line_patterns:
+      - '\bSendGridAPIClient\(|@sendgrid/mail|\bsgMail\.send\('
+
+  # ------------------------------------------------------------- tag manager
+  - id: google_tag_manager
+    name: Google Tag Manager
+    vendor: Google
+    purpose: tag_manager
+    tracker: true
+    data_categories: []
+    region: "not stated"
+    sources:
+      - https://support.google.com/tagmanager/answer/9323295?hl=en
+    notes: "GTM itself keeps only diagnostics; the tags it loads collect data. Check the container for what it loads."
+    packages:
+      npm: ["react-gtm-module", "@next/third-parties"]
+    script_hosts: ["www.googletagmanager.com"]
+    line_patterns:
+      - 'googletagmanager\.com/gtm\.js|\bGTM-[A-Z0-9]{4,}\b'
+
+  # ---------------------------------------------- consent management (CMPs)
+  - id: cookiebot
+    name: Cookiebot
+    vendor: Usercentrics
+    purpose: cmp
+    tracker: false
+    data_categories: []
+    region: "not stated"
+    sources:
+      - https://support.cookiebot.com/hc/en-us/articles/4405978132242-Manual-cookie-blocking
+      - https://www.cookiebot.com/en/developer/
+    packages:
+    script_hosts: ["consent.cookiebot.com", "consentcdn.cookiebot.com"]
+    line_patterns:
+      - 'consent\.cookiebot\.com/uc\.js|data-cbid=|\bCookiebot\.(consent|renew|show)'
+
+  - id: onetrust
+    name: OneTrust Cookie Consent
+    vendor: OneTrust
+    purpose: cmp
+    tracker: false
+    data_categories: []
+    region: "not stated"
+    sources:
+      - https://developer.onetrust.com/onetrust/docs/google-tag-manager
+      - https://my.onetrust.com/s/article/UUID-518074a1-a6da-81c3-be52-bae7685d9c94?language=en_US
+    packages:
+    script_hosts: ["cdn.cookielaw.org", "optanon.blob.core.windows.net"]
+    line_patterns:
+      - 'otSDKStub\.js|\bOptanonWrapper\b|\bOnetrustActiveGroups\b'
+
+  - id: vanilla_cookieconsent
+    name: CookieConsent (orestbida)
+    vendor: open source
+    purpose: cmp
+    tracker: false
+    data_categories: []
+    region: "runs in the browser; no vendor server"
+    sources:
+      - https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/docs/advanced/manage-scripts.md
+    packages:
+      npm: ["vanilla-cookieconsent"]
+    script_hosts: []
+    line_patterns:
+      - '\bCookieConsent\.run\(|\binitCookieConsent\(|vanilla-cookieconsent'
