@@ -2,7 +2,7 @@
 
 A Claude Code plugin that scans a software project for personal data handling and maps it to Philippine data privacy law: the Data Privacy Act of 2012 (RA 10173), its Implementing Rules and Regulations, and National Privacy Commission (NPC) issuances.
 
-> **Status: pre-alpha (Milestone 0, scaffold).** Nothing works yet.
+> **Status: pre-alpha.** The full pipeline runs, but the evaluation suite is not finished yet. Expect false positives.
 
 ## What it does
 
@@ -28,11 +28,33 @@ A Claude Code plugin that scans a software project for personal data handling an
 
 ### Manual skill install
 
-Copy `skills/ph-privacy-audit/` into `~/.claude/skills/` (or another harness that supports the `SKILL.md` format).
+The skill folder links to the repo's `scripts/`, `references/` and `agents/`. Copy it with links resolved:
+
+```bash
+git clone https://github.com/isaiah76/ph-compliance-scanner-skill.git
+cp -rL ph-compliance-scanner-skill/skills/ph-privacy-audit ~/.claude/skills/
+```
+
+Other harnesses that support the `SKILL.md` format work the same way. Without plugin subagents, the skill runs each agent's steps itself.
 
 ## Usage
 
-TODO (Milestone 4).
+In the repository you want to check, ask Claude Code:
+
+```text
+Run a Philippine data privacy audit of this repo.
+```
+
+Add "and draft a privacy notice" to get a draft notice too. Output goes to `ph-compliance-report/` in the scanned repo:
+
+| File | Contents |
+|---|---|
+| `report.md`, `report.json` | The gap report: data inventory, possible gaps with `file:line` evidence and legal basis, questions for your organization |
+| `inventory.json` | Merged scan results (data categories, SDKs, outbound hosts, signals) |
+| `findings.json` | Verified findings the report is rendered from |
+| `privacy-notice.md` | Draft notice, only when asked |
+
+Add `ph-compliance-report/` to the scanned repo's `.gitignore` if you do not want to commit it.
 
 ## Privacy
 
