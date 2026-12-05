@@ -42,6 +42,8 @@ The scan runs locally. It makes no network calls and sends no code or data anywh
 
 Output is a technical gap analysis of the provided code, not legal advice. Have a qualified person (a Data Protection Officer or lawyer) review it.
 
+The obligation rules in `references/ph/obligations.yaml` were reviewed by the project maintainer for plain-sense accuracy against the quoted legal text. A lawyer or DPO has not reviewed them.
+
 ## Contributing
 
 TODO.
