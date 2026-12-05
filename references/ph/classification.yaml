@@ -1,0 +1,272 @@
+# Philippine legal classification of each data category in
+# references/common/data-categories.yaml.
+#
+# classification: personal_information | sensitive_personal_information |
+#                 ambiguous | not_personal_information
+# identity_fraud_data: true when NPC Circular 16-03 Sec. 11(A) lists the data as
+#   "other information that may be used to enable identity fraud" (breach
+#   notification trigger), whatever its classification.
+# Every quote must appear verbatim (whitespace-normalized) in the cited section.
+# Only entries with status: approved are used by the checker; ambiguous entries
+# are reported with their note, never as settled.
+
+jurisdiction: ph
+
+bases:  # reusable citations, referenced by key below
+  pi:
+    instrument: IRR-AMENDED
+    section: "3(l)"
+    anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-3
+    quote: "from which the identity of an individual is apparent or can be reasonably and directly ascertained by the entity holding the information, or when put together with other information would directly and certainly identify an individual"
+  spi_1:
+    instrument: IRR-AMENDED
+    section: "3(t)(1)"
+    anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-3
+    quote: "race, ethnic origin, marital status, age, color, and religious, philosophical or political affiliations"
+  spi_2:
+    instrument: IRR-AMENDED
+    section: "3(t)(2)"
+    anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-3
+    quote: "health, education, genetic or sexual life of a person, or to any proceeding for any offense committed or alleged to have been committed by such individual"
+  spi_3:
+    instrument: IRR-AMENDED
+    section: "3(t)(3)"
+    anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-3
+    quote: "Issued by government agencies peculiar to an individual which includes, but is not limited to, social security numbers, previous or current health records, licenses or its denials, suspension or revocation, and tax returns"
+  fraud_financial:
+    instrument: NPC-CIRC-16-03
+    section: "11(A)"
+    anchor: regulations/npc-circular-16-03.md#npc-circ-16-03-sec-11
+    quote: "data about the financial or economic situation of the data subject"
+  fraud_login:
+    instrument: NPC-CIRC-16-03
+    section: "11(A)"
+    anchor: regulations/npc-circular-16-03.md#npc-circ-16-03-sec-11
+    quote: "usernames, passwords and other login data"
+  fraud_biometric:
+    instrument: NPC-CIRC-16-03
+    section: "11(A)"
+    anchor: regulations/npc-circular-16-03.md#npc-circ-16-03-sec-11
+    quote: "biometric data"
+  fraud_ids:
+    instrument: NPC-CIRC-16-03
+    section: "11(A)"
+    anchor: regulations/npc-circular-16-03.md#npc-circ-16-03-sec-11
+    quote: "copies of identification documents, licenses or unique identifiers like Philhealth, SSS, GSIS, TIN number"
+  profiling:
+    instrument: IRR-AMENDED
+    section: "3(p)"
+    anchor: regulations/irr-ra-10173-as-amended.md#irr-amended-sec-3
+    quote: "personal preferences, interests, reliability, behavior, location or movements"
+
+classifications:
+
+  - category: name
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: "Names make identity apparent."
+
+  - category: online_identifier
+    classification: personal_information
+    basis: [pi, fraud_login]
+    identity_fraud_data: true
+    status: draft
+    notes: "Usernames are listed as login data in Circular 16-03 Sec. 11(A)."
+
+  - category: email
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: ""
+
+  - category: phone
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: ""
+
+  - category: address
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: ""
+
+  - category: birthdate
+    classification: sensitive_personal_information
+    basis: [spi_1]
+    identity_fraud_data: false
+    status: draft
+    notes: "Interpretation: a birthdate reveals age, which IRR 3(t)(1) lists as sensitive. A birth year alone also reveals age. Place of birth alone does not reveal age and is personal information."
+
+  - category: age
+    classification: sensitive_personal_information
+    basis: [spi_1]
+    identity_fraud_data: false
+    status: draft
+    notes: "Age is listed expressly. Differs from GDPR, where age is not a special category."
+
+  - category: gender
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: "Sex or gender is not in the IRR 3(t) list. Gender identity is handled under sexual_life."
+
+  - category: marital_status
+    classification: sensitive_personal_information
+    basis: [spi_1]
+    identity_fraud_data: false
+    status: draft
+    notes: "Listed expressly. PH forms often call it 'civil status'."
+
+  - category: gov_id_ph
+    classification: sensitive_personal_information
+    basis: [spi_3, fraud_ids]
+    identity_fraud_data: true
+    status: draft
+    notes: "Interpretation: SSS, GSIS, TIN, PhilHealth, Pag-IBIG, PhilSys, UMID, PRC and similar numbers are 'issued by government agencies peculiar to an individual'. SSS numbers fit 'social security numbers' directly. Circular 16-03 Sec. 11(A) also names PhilHealth, SSS, GSIS and TIN numbers as identity-fraud data."
+
+  - category: gov_id_generic
+    classification: sensitive_personal_information
+    basis: [spi_3, fraud_ids]
+    identity_fraud_data: true
+    status: draft
+    notes: "Interpretation: passport and driver's license numbers are issued by government agencies and peculiar to an individual; 'licenses' is listed expressly."
+
+  - category: financial
+    classification: personal_information
+    basis: [pi, fraud_financial]
+    identity_fraud_data: true
+    status: draft
+    notes: "Not in the IRR 3(t) list, but Circular 16-03 Sec. 11(A) treats financial data as identity-fraud data, so breaches involving it can require notification."
+
+  - category: ip_address
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: "Personal information when linked to an account or combined with other data. The PH test is narrower than GDPR: information must 'directly and certainly identify' when put together with other information."
+
+  - category: device_id
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: "Same test as ip_address. Advertising IDs exist to link activity to one device and its user."
+
+  - category: geolocation
+    classification: personal_information
+    basis: [pi, profiling]
+    identity_fraud_data: false
+    status: draft
+    notes: "Not in the IRR 3(t) list. The IRR definition of profiling names 'location or movements', so location used for profiling raises transparency and registration questions."
+
+  - category: biometric_on_device
+    classification: not_personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: "Platform biometric unlock returns only success or failure to the app; no biometric data reaches the app. Reported as context only."
+
+  - category: biometric_data
+    classification: ambiguous
+    basis: [pi, fraud_biometric]
+    identity_fraud_data: true
+    status: draft
+    notes: "Biometric data is not in the IRR 3(t) list of sensitive personal information. Circular 16-03 Sec. 11(A) lists it as identity-fraud data. Treated as at least personal information with breach-notification relevance. Whether it is sensitive is not settled by the bundled text."
+
+  - category: health
+    classification: sensitive_personal_information
+    basis: [spi_2, spi_3]
+    identity_fraud_data: false
+    status: draft
+    notes: "Health is listed expressly in 3(t)(2); health records also in 3(t)(3)."
+
+  - category: religion_philosophy
+    classification: sensitive_personal_information
+    basis: [spi_1]
+    identity_fraud_data: false
+    status: draft
+    notes: ""
+
+  - category: ethnicity_race
+    classification: sensitive_personal_information
+    basis: [spi_1]
+    identity_fraud_data: false
+    status: draft
+    notes: "Race, ethnic origin and color are listed expressly."
+
+  - category: political_affiliation
+    classification: sensitive_personal_information
+    basis: [spi_1]
+    identity_fraud_data: false
+    status: draft
+    notes: ""
+
+  - category: sexual_life
+    classification: ambiguous
+    basis: [spi_2]
+    identity_fraud_data: false
+    status: draft
+    notes: "'Sexual life' is listed. Whether sexual orientation or gender identity fall under it is not stated in the bundled text."
+
+  - category: education
+    classification: sensitive_personal_information
+    basis: [spi_2]
+    identity_fraud_data: false
+    status: draft
+    notes: "Education is listed expressly. Differs from GDPR."
+
+  - category: genetic
+    classification: sensitive_personal_information
+    basis: [spi_2]
+    identity_fraud_data: false
+    status: draft
+    notes: ""
+
+  - category: criminal_record
+    classification: sensitive_personal_information
+    basis: [spi_2]
+    identity_fraud_data: false
+    status: draft
+    notes: "Covers proceedings for offenses committed or alleged. NBI and police clearances reveal whether such records exist."
+
+  - category: children
+    classification: sensitive_personal_information
+    basis: [spi_1]
+    identity_fraud_data: false
+    status: draft
+    notes: "Interpretation: data showing a user is a minor reveals age. NPC Advisory 2024-03 adds child-oriented transparency (see PH-DPA-CHILD-001)."
+
+  - category: behavioral
+    classification: personal_information
+    basis: [pi, profiling]
+    identity_fraud_data: false
+    status: draft
+    notes: "Personal information when linked to a user or device. Profiling of behavior and preferences is named in IRR 3(p)."
+
+  - category: communications
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: "Content may itself contain sensitive personal information."
+
+  - category: credentials
+    classification: personal_information
+    basis: [pi, fraud_login]
+    identity_fraud_data: true
+    status: draft
+    notes: "Passwords and login data are identity-fraud data under Circular 16-03 Sec. 11(A). Handled mainly by security obligations (PH-DPA-SEC-002)."
+
+  - category: user_record
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: draft
+    notes: "Whole records usually include several categories, possibly sensitive ones."
