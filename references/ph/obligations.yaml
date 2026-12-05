@@ -2,6 +2,7 @@
 #
 # Every quote must appear verbatim (whitespace-normalized) in the section it cites.
 # Only obligations with status: approved are used in reports.
+# Approval = maintainer plain-sense review (see each `review:`), not legal advice.
 # Instrument IDs and anchors: see SOURCES.md.
 # Format: block-style YAML subset (mappings, lists, plain or double-quoted scalars)
 # so it can be read by a small stdlib parser.
@@ -12,7 +13,8 @@ obligations:
   # ---------------------------------------------------------------- transparency
 
   - id: PH-DPA-NOTICE-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Inform data subjects before their personal data is collected
     category: transparency
     detectability: code
@@ -38,7 +40,8 @@ obligations:
     notes: "IRR 34(a)(2) allows 'the next practical opportunity'; the scanner cannot judge practicality, so a notice reachable from the flow is treated as sufficient. Quotes from RA 16 are avoided because the bundled RA text has OCR-type errors nearby (PROOFREADING §7); IRR 34 is the parallel provision."
 
   - id: PH-DPA-NOTICE-002
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Privacy notice must contain the information the IRR lists
     category: transparency
     detectability: partial
@@ -63,7 +66,8 @@ obligations:
     notes: "Differs from GDPR Arts. 13-14. PH lists 'methods utilized for automated access' and the right to lodge a complaint 'before the Commission' (the NPC). There is no PH requirement to name a DPO in the notice in the quoted text; that comes from other provisions."
 
   - id: PH-DPA-NOTICE-003
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Disclose recipients of personal data, including third-party SDKs
     category: third_party
     detectability: code
@@ -89,7 +93,8 @@ obligations:
     notes: "NPC Circular 2020-03 covers sharing between controllers; SDK vendors are often processors (IRR Rule X). The IRR 34 duty applies either way, so it is the primary basis."
 
   - id: PH-DPA-CHILD-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Provide a child-friendly privacy notice when the service involves children
     category: transparency
     detectability: partial
@@ -117,7 +122,8 @@ obligations:
   # --------------------------------------------------------------------- consent
 
   - id: PH-DPA-CONSENT-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Consent must be an express action, with no pre-ticked or implied consent
     category: consent
     detectability: code
@@ -143,7 +149,8 @@ obligations:
     notes: "Differs from GDPR: Circular 2023-04 Sec. 10(C) accepts continued use of a specific service as an assenting action if all elements of consent are present and the user was informed. So 'consent by continued use' is NOT flagged by itself; pre-ticked boxes and inaction are."
 
   - id: PH-DPA-CONSENT-002
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Consent must be granular and not bundled with the service
     category: consent
     detectability: code
@@ -169,7 +176,8 @@ obligations:
     notes: "Sec. 8(A): processing necessary for the service can sit in the terms; only additional purposes need separate consent."
 
   - id: PH-DPA-CONSENT-003
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Withdrawing consent must be as easy as giving it
     category: consent
     detectability: code
@@ -195,7 +203,8 @@ obligations:
     notes: "Sec. 13(B): the service-specific interface used to obtain consent should also be used for withdrawal."
 
   - id: PH-DPA-CONSENT-004
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Keep evidence of consent
     category: consent
     detectability: code
@@ -220,7 +229,8 @@ obligations:
     notes: "Sec. 12(B) lists what the evidence must establish. Sec. 12(A) also warns against excessive data for this: keep only enough to show consent."
 
   - id: PH-DPA-CONSENT-005
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Do not start consent-based tracking before consent is given
     category: consent
     detectability: partial
