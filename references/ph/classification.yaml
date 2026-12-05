@@ -162,14 +162,16 @@ classifications:
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Personal information when linked to an account or combined with other data. The PH test is narrower than GDPR: information must 'directly and certainly identify' when put together with other information."
 
   - category: device_id
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Same test as ip_address. Advertising IDs exist to link activity to one device and its user."
 
   - category: geolocation
@@ -184,7 +186,8 @@ classifications:
     classification: not_personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Platform biometric unlock returns only success or failure to the app; no biometric data reaches the app. Reported as context only."
 
   - category: biometric_data
