@@ -258,7 +258,8 @@ obligations:
   # ------------------------------------------------------- sensitive personal info
 
   - id: PH-DPA-SPI-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Processing sensitive personal information needs a specific exception, usually prior purpose-specific consent
     category: sensitive_pi
     detectability: partial
@@ -290,7 +291,8 @@ obligations:
   # ---------------------------------------------------------------- retention
 
   - id: PH-DPA-RET-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Do not keep personal data longer than necessary
     category: retention
     detectability: partial
@@ -317,7 +319,8 @@ obligations:
   # -------------------------------------------------------------------- security
 
   - id: PH-DPA-SEC-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Encrypt personal data in transit and at rest
     category: security
     detectability: code
@@ -339,7 +342,8 @@ obligations:
     notes: "IRR 28 opens with 'Where appropriate'; at-rest encryption of all data may not be expected, so at-rest findings focus on SPI, financial data and credentials."
 
   - id: PH-DPA-SEC-002
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Protect passwords and credentials with industry-standard measures
     category: security
     detectability: code
@@ -365,7 +369,8 @@ obligations:
     notes: "The Circular does not name algorithms; 'industry standards and best practices' is interpreted as current password-hashing guidance (bcrypt/scrypt/Argon2). This interpretation needs your approval."
 
   - id: PH-DPA-SEC-003
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Do not expose personal data in logs
     category: security
     detectability: code
@@ -392,7 +397,8 @@ obligations:
   # ---------------------------------------------------------------------- rights
 
   - id: PH-DPA-RIGHTS-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Let data subjects access, correct and export their personal data
     category: rights
     detectability: code
@@ -421,7 +427,8 @@ obligations:
     notes: "Rights may be handled manually (email to the DPO). The finding says 'no self-service path found' and the report adds an organizational question. Portability (IRR 36) applies where data is processed electronically in a structured, commonly used format."
 
   - id: PH-DPA-RIGHTS-002
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Let data subjects object, unsubscribe and have their data erased or blocked
     category: rights
     detectability: code
@@ -449,7 +456,8 @@ obligations:
   # -------------------------------------------------------- transfers / third party
 
   - id: PH-DPA-TRANSFER-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Remain accountable for personal data sent to third parties, including overseas
     category: cross_border
     detectability: partial
