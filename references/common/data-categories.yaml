@@ -114,7 +114,7 @@ categories:
       - 'gender'
       - 'sex'
     field_names:
-      - '(user|customer|patient|applicant|member|student|person|client)_(gender|sex)|gender_?identity'
+      - '(user|customer|patient|applicant|member|student|person|client)_(gender|sex)'
 
   - id: marital_status
     description: Marital or civil status.
@@ -236,9 +236,14 @@ categories:
       - 'political_?(affiliation|party|view|opinion)s?|party_?affiliation'
 
   - id: sexual_life
-    description: Sexual life or orientation.
+    description: Sexual life.
     field_names:
-      - 'sexual_?orientation|sexuality|sex_?life|lgbtq?\w*'
+      - 'sex_?life|sexual_?(life|activity|history|partners?)'
+
+  - id: sexual_orientation
+    description: Sexual orientation or gender identity.
+    field_names:
+      - 'sexual_?orientation|sexuality|lgbtq?\w*|gender_?identity'
 
   - id: education
     description: Education records.

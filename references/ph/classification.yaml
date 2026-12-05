@@ -8,7 +8,8 @@
 #   notification trigger), whatever its classification.
 # Every quote must appear verbatim (whitespace-normalized) in the cited section.
 # Only entries with status: approved are used by the checker; ambiguous entries
-# are reported with their note, never as settled.
+# are reported with their note, never as settled. severity_as: rate findings as
+# if the data had this classification (used for unsettled categories).
 
 jurisdiction: ph
 
@@ -65,84 +66,96 @@ classifications:
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Names make identity apparent."
 
   - category: online_identifier
     classification: personal_information
     basis: [pi, fraud_login]
     identity_fraud_data: true
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Usernames are listed as login data in Circular 16-03 Sec. 11(A)."
 
   - category: email
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: ""
 
   - category: phone
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: ""
 
   - category: address
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: ""
 
   - category: birthdate
     classification: sensitive_personal_information
     basis: [spi_1]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Interpretation: a birthdate reveals age, which IRR 3(t)(1) lists as sensitive. A birth year alone also reveals age. Place of birth alone does not reveal age and is personal information."
 
   - category: age
     classification: sensitive_personal_information
     basis: [spi_1]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Age is listed expressly. Differs from GDPR, where age is not a special category."
 
   - category: gender
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
-    notes: "Sex or gender is not in the IRR 3(t) list. Gender identity is handled under sexual_life."
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
+    notes: "Sex or gender is not in the IRR 3(t) list. Gender identity is handled under sexual_orientation."
 
   - category: marital_status
     classification: sensitive_personal_information
     basis: [spi_1]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Listed expressly. PH forms often call it 'civil status'."
 
   - category: gov_id_ph
     classification: sensitive_personal_information
     basis: [spi_3, fraud_ids]
     identity_fraud_data: true
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Interpretation: SSS, GSIS, TIN, PhilHealth, Pag-IBIG, PhilSys, UMID, PRC and similar numbers are 'issued by government agencies peculiar to an individual'. SSS numbers fit 'social security numbers' directly. Circular 16-03 Sec. 11(A) also names PhilHealth, SSS, GSIS and TIN numbers as identity-fraud data."
 
   - category: gov_id_generic
     classification: sensitive_personal_information
     basis: [spi_3, fraud_ids]
     identity_fraud_data: true
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Interpretation: passport and driver's license numbers are issued by government agencies and peculiar to an individual; 'licenses' is listed expressly."
 
   - category: financial
     classification: personal_information
     basis: [pi, fraud_financial]
     identity_fraud_data: true
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Not in the IRR 3(t) list, but Circular 16-03 Sec. 11(A) treats financial data as identity-fraud data, so breaches involving it can require notification."
 
   - category: ip_address
@@ -163,7 +176,8 @@ classifications:
     classification: personal_information
     basis: [pi, profiling]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Not in the IRR 3(t) list. The IRR definition of profiling names 'location or movements', so location used for profiling raises transparency and registration questions."
 
   - category: biometric_on_device
@@ -175,98 +189,121 @@ classifications:
 
   - category: biometric_data
     classification: ambiguous
+    severity_as: sensitive_personal_information
     basis: [pi, fraud_biometric]
     identity_fraud_data: true
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Biometric data is not in the IRR 3(t) list of sensitive personal information. Circular 16-03 Sec. 11(A) lists it as identity-fraud data. Treated as at least personal information with breach-notification relevance. Whether it is sensitive is not settled by the bundled text."
 
   - category: health
     classification: sensitive_personal_information
     basis: [spi_2, spi_3]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Health is listed expressly in 3(t)(2); health records also in 3(t)(3)."
 
   - category: religion_philosophy
     classification: sensitive_personal_information
     basis: [spi_1]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: ""
 
   - category: ethnicity_race
     classification: sensitive_personal_information
     basis: [spi_1]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Race, ethnic origin and color are listed expressly."
 
   - category: political_affiliation
     classification: sensitive_personal_information
     basis: [spi_1]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: ""
 
   - category: sexual_life
-    classification: ambiguous
+    classification: sensitive_personal_information
     basis: [spi_2]
     identity_fraud_data: false
-    status: draft
-    notes: "'Sexual life' is listed. Whether sexual orientation or gender identity fall under it is not stated in the bundled text."
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
+    notes: "'Sexual life' is listed expressly."
+
+  - category: sexual_orientation
+    classification: personal_information
+    basis: [pi]
+    identity_fraud_data: false
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
+    notes: "Maintainer decision (2026-12-06): the bundled text lists 'sexual life' but does not mention orientation or gender identity, so these are treated as personal information. A DPO or lawyer may read 'sexual life' more broadly."
 
   - category: education
     classification: sensitive_personal_information
     basis: [spi_2]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Education is listed expressly. Differs from GDPR."
 
   - category: genetic
     classification: sensitive_personal_information
     basis: [spi_2]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: ""
 
   - category: criminal_record
     classification: sensitive_personal_information
     basis: [spi_2]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Covers proceedings for offenses committed or alleged. NBI and police clearances reveal whether such records exist."
 
   - category: children
     classification: sensitive_personal_information
     basis: [spi_1]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Interpretation: data showing a user is a minor reveals age. NPC Advisory 2024-03 adds child-oriented transparency (see PH-DPA-CHILD-001)."
 
   - category: behavioral
     classification: personal_information
     basis: [pi, profiling]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Personal information when linked to a user or device. Profiling of behavior and preferences is named in IRR 3(p)."
 
   - category: communications
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Content may itself contain sensitive personal information."
 
   - category: credentials
     classification: personal_information
     basis: [pi, fraud_login]
     identity_fraud_data: true
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Passwords and login data are identity-fraud data under Circular 16-03 Sec. 11(A). Handled mainly by security obligations (PH-DPA-SEC-002)."
 
   - category: user_record
     classification: personal_information
     basis: [pi]
     identity_fraud_data: false
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     notes: "Whole records usually include several categories, possibly sensitive ones."
