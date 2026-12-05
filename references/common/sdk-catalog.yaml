@@ -18,7 +18,12 @@
 #   sources        vendor documentation the two fields above come from
 #                  (checked 2026-12-06).
 #   packages       exact package identifiers. npm and pypi names; maven is
-#                  "group:artifact" (also matches Gradle).
+#                  "group:artifact" (also matches Gradle). Names were
+#                  checked 2026-12-06 against npm, PyPI, Maven Central and
+#                  Google Maven; LogRocket and Mapbox Android artifacts are
+#                  in the vendors' own Maven repos (see their sources).
+#                  Includes popular community wrappers (react-ga4,
+#                  react-hotjar, ...): they still load the vendor SDK.
 #   script_hosts   hosts that serve the SDK or receive its traffic.
 #   line_patterns  Python regexes (case-insensitive) for init calls or
 #                  imports in source files.
@@ -291,6 +296,7 @@ sdks:
     sources:
       - https://docs.logrocket.com/docs/q-a
       - https://docs.logrocket.com/reference/shouldcaptureip
+      - https://docs.logrocket.com/reference/android
     packages:
       npm: ["logrocket", "@logrocket/react-native"]
       maven: ["com.logrocket:logrocket"]
@@ -485,10 +491,11 @@ sdks:
     sources:
       - https://docs.mapbox.com/android/maps/guides/
       - https://docs.mapbox.com/help/dive-deeper/mobile-apps/
+      - https://docs.mapbox.com/android/maps/guides/install/
     notes: "Mapbox terms require an in-app opt-out from telemetry."
     packages:
       npm: ["mapbox-gl", "@rnmapbox/maps"]
-      maven: ["com.mapbox.maps:android"]
+      maven: ["com.mapbox.maps:android", "com.mapbox.maps:android-ndk27", "com.mapbox.mapboxsdk:mapbox-android-sdk"]
     script_hosts: ["api.mapbox.com", "events.mapbox.com"]
     line_patterns:
       - '\bmapboxgl\.accessToken|MapboxOptions\.accessToken'
@@ -593,7 +600,7 @@ sdks:
       - https://support.google.com/tagmanager/answer/9323295?hl=en
     notes: "GTM itself keeps only diagnostics; the tags it loads collect data. Check the container for what it loads."
     packages:
-      npm: ["react-gtm-module", "@next/third-parties"]
+      npm: ["react-gtm-module"]
     script_hosts: []  # same host serves gtag.js (GA4); detect GTM by gtm.js or container ID
     line_patterns:
       - 'googletagmanager\.com/gtm\.js|\bGTM-[A-Z0-9]{4,}\b'
