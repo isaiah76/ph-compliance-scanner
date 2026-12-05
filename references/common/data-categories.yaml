@@ -1,0 +1,306 @@
+# Jurisdiction-neutral personal data detection taxonomy.
+#
+# Read by scripts/find_personal_data.py. Legal classification of each category
+# lives per jurisdiction (e.g. references/ph/classification.yaml), not here.
+#
+# Matching rules (all regexes are Python `re`, case-insensitive):
+#   field_names  matched against identifiers and string literals on a line, after
+#                normalizing them to lower snake_case (userEmail, user-email ->
+#                user_email). A pattern must cover whole `_`-separated tokens:
+#                'email' matches user_email and email, not emails_sent_count.
+#   exact_names  must equal the whole normalized identifier ('age' matches age,
+#                not max_age).
+#   line_patterns  searched in the raw line (API calls, validators, markup).
+#   permissions  Android/iOS permission names, matched in manifests.
+#   log_only     report the category only when the line is a logging call.
+# Regexes are single-quoted YAML scalars: write \ once, never use '' inside.
+
+version: 1
+
+contexts:  # first match wins, top to bottom; default context is "code"
+  - id: log
+    line_patterns:
+      - 'console\.(log|info|warn|error|debug|trace)\('
+      - '\b(logger|log|logging|_log|LOG|LOGGER)\.(debug|info|warn|warning|error|exception|critical|trace|fatal|log)\('
+      - '\bprint\('
+      - '\bLog\.[dviwe]\('
+      - 'System\.(out|err)\.print'
+      - '\bTimber\.[dviwe]\('
+      - '\bprintln\('
+  - id: form
+    line_patterns:
+      - '<(input|select|textarea)\b'
+      - 'forms\.\w+Field\('
+      - '\b(TextField|TextInput|EditText|FormControl|Form\.Item|FormField)\b'
+      - '\bregister\(\s*["\x27]'
+      - '\bv-model\b'
+  - id: api
+    line_patterns:
+      - '\breq\.(body|query|params)\b'
+      - '\brequest\.(json|data|form|POST|GET|args|get_json|body)\b'
+      - '@(RequestBody|RequestParam|PathVariable)\b'
+      - '@(Post|Get|Put|Patch)Mapping\b'
+      - '\b(app|router|api)\.(post|put|patch|get)\('
+  - id: model
+    line_patterns:
+      - 'models\.\w+Field\('
+      - '\b(sa|db)?\.?Column\('
+      - '@(Column|Entity|Table|Field)\b'
+      - '\bnew Schema\(|mongoose\.Schema'
+      - '\b(CREATE TABLE|ADD COLUMN|ALTER TABLE)\b'
+      - '\bMapped\['
+    path_patterns:
+      - '(^|/)migrations?/'
+      - '\.(sql|prisma)$'
+      - '(^|/)(models?|schemas?|entities)(/|\.py$|\.ts$|\.js$)'
+
+categories:
+
+  - id: name
+    description: Personal names.
+    field_names:
+      - 'first_?name|last_?name|middle_?name|full_?name|given_?name|family_?name|surname|maiden_?name|display_?name|nick_?name'
+      - '(user|customer|client|person|contact|owner|patient|member|applicant|employee|student|guardian|parent|billing|shipping|recipient|cardholder|account_holder|beneficiary)_name'
+    false_positive_notes: "Bare 'name' is not matched (too common: file_name, app name). The scanner agent should check forms with a plain 'name' field."
+
+  - id: online_identifier
+    description: Usernames and social or platform account identifiers.
+    field_names:
+      - 'user_?name|screen_?name|social_?handle|(facebook|google|apple|twitter|tiktok|instagram)_(id|user_?id|handle)'
+    false_positive_notes: "Database username in config files is not personal data about users."
+
+  - id: email
+    description: Email addresses.
+    field_names:
+      - 'e_?mail(_?addr(ess)?)?'
+    line_patterns:
+      - 'type\s*=\s*["\x27]email["\x27]'
+      - '\bEmailField\(|\bEmailStr\b|@Email\b|\bisEmail\(|\.email\(\)'
+    false_positive_notes: "Sender or support addresses in config (EMAIL_HOST_USER, support email) are not user data."
+
+  - id: phone
+    description: Phone and mobile numbers.
+    field_names:
+      - 'phone(_?(number|no|num))?|mobile_?(number|no|num)|cell_?(phone|number|no)|tel(ephone)?(_?(no|number))?|contact_?(number|no)|msisdn|whatsapp(_?number)?|viber(_?number)?'
+    line_patterns:
+      - 'type\s*=\s*["\x27]tel["\x27]'
+      - '\bPhoneNumberField\b|libphonenumber|phonenumbers\.'
+      - '(\+63|\b0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}\b'
+      - '(63|09).{0,12}\\d\{9\}'
+    false_positive_notes: "Business hotline numbers in templates are not user data."
+
+  - id: address
+    description: Postal and residential addresses.
+    field_names:
+      - '(street|home|mailing|billing|shipping|residential|permanent|present|postal|delivery)_?address|address_?line_?\d?|street(_?name)?|barangay|brgy|municipality|province|zip_?code|postal_?code|post_?code'
+    false_positive_notes: "Bare 'address' is not matched (ip_address, email_address, memory address)."
+
+  - id: birthdate
+    description: Date or place of birth.
+    field_names:
+      - 'birth_?date|date_?of_?birth|dob|birth_?day|bday|birth_?year|birth_?place|place_?of_?birth'
+
+  - id: age
+    description: Age values.
+    exact_names:
+      - 'age'
+    field_names:
+      - '(user|customer|patient|applicant|member|student|child|person|client)_age|age_(years|group|range|bracket)'
+    false_positive_notes: "max_age and cache age are excluded by exact matching."
+
+  - id: gender
+    description: Sex or gender.
+    exact_names:
+      - 'gender'
+      - 'sex'
+    field_names:
+      - '(user|customer|patient|applicant|member|student|person|client)_(gender|sex)|gender_?identity'
+
+  - id: marital_status
+    description: Marital or civil status.
+    field_names:
+      - 'marital_?status|civil_?status|spouse(_?name)?|marriage_?(date|status)'
+
+  - id: gov_id_ph
+    description: Philippine government-issued identifiers.
+    field_names:
+      - 'sss(_?(no|num|number|id))?|gsis(_?(no|num|number|id|bp_?no))?|tin(_?(no|num|number))?|tax_?(id|identification)(_?(no|number))?|philhealth(_?(no|num|number|id|pin))?|pag_?ibig(_?(no|num|number|id|mid))?|hdmf(_?(no|num|number|id))?|phil_?sys(_?(no|number|id|card))?|psn|pcn|national_?id(_?(no|number))?|umid(_?(no|number|crn))?|prc_(id|license|no|number)|voters?_?id|postal_?id|pwd_?id|senior_?citizen_?id'
+    line_patterns:
+      - '\\d\{3\}-?\\d\{3\}-?\\d\{3\}'
+      - '\\d\{2\}-?\\d\{7\}-?\\d'
+    false_positive_notes: "Bare 'tin' and 'psn' can mean other things; confirm from context. Format regexes detect validators for TIN (###-###-###) and SSS (##-#######-#) numbers."
+
+  - id: gov_id_generic
+    description: Generic government ID fields (passport, driver's license, SSN).
+    exact_names:
+      - 'ssn'
+    field_names:
+      - 'social_?security_?(no|num|number)|passport(_?(no|num|number|id))?|drivers?_?licen[cs]e(_?(no|num|number))?|licen[cs]e_?(no|number)|id_?(card|document)_?(no|number|image|photo|front|back)?|government_?id'
+    false_positive_notes: "SSN is a US concept: detected only as a generic field name."
+
+  - id: financial
+    description: Bank, card and e-wallet data, income.
+    field_names:
+      - '(bank_?)?account_?(no|num|number)|iban|swift(_?code)?|routing_?number|card_?(no|num|number|pan)|credit_?card|debit_?card|cc_?(num|number|no)|cvv|cvc|card_?expiry|exp(iry)?_(month|year)|gcash(_?(no|number|account|mobile))?|maya_(no|number|account|mobile)|paymaya(_?(no|number|account))?|e_?wallet(_?(no|number|id))?|bank_?name|salary|monthly_?income|annual_?income|income'
+    false_positive_notes: "Merchant or company bank details in config are not user data."
+
+  - id: ip_address
+    description: IP addresses of users.
+    exact_names:
+      - 'ip'
+    field_names:
+      - 'ip_?addr(ess)?|remote_?addr(ess)?|client_?ip|user_?ip|x_forwarded_for|forwarded_for'
+    line_patterns:
+      - '\breq\.ip\b|\brequest\.ip\b'
+      - 'REMOTE_ADDR|remote_addr|X-Forwarded-For'
+      - 'getRemoteAddr\(|request\.client\.host|socket\.remoteAddress'
+    false_positive_notes: "Server bind addresses and hard-coded IPs in config are not user data."
+
+  - id: device_id
+    description: Device and advertising identifiers, push tokens.
+    field_names:
+      - 'android_?id|device_?id|advertising_?id|ad_id|idfa|idfv|gaid|aaid|imei|meid|push_?token|fcm_?token|apns_?token|device_?token|registration_?token|installation_?id|visitor_?id|fingerprint_?id'
+    line_patterns:
+      - 'Settings\.Secure\.ANDROID_ID'
+      - 'AdvertisingIdClient|getAdvertisingIdInfo'
+      - 'ASIdentifierManager|advertisingIdentifier|identifierForVendor'
+      - '\bgetDeviceId\(|\bgetImei\(|\bgetSerial\('
+      - 'FirebaseMessaging.*getToken'
+      - '@fingerprintjs|fingerprintjs|\bClientJS\b'
+    permissions:
+      - 'android.permission.READ_PHONE_STATE'
+      - 'com.google.android.gms.permission.AD_ID'
+
+  - id: geolocation
+    description: Precise or approximate location.
+    field_names:
+      - 'lat|lng|latitude|longitude|geo_?location|(user|current|last_?known|device|gps|home)_location|coords|coordinates|gps'
+    line_patterns:
+      - 'navigator\.geolocation|getCurrentPosition|watchPosition'
+      - 'FusedLocationProviderClient|LocationManager|requestLocationUpdates|getLastLocation'
+      - 'CLLocationManager|CoreLocation'
+      - 'expo-location|react-native-geolocation|geolocator'
+    permissions:
+      - 'android.permission.ACCESS_FINE_LOCATION'
+      - 'android.permission.ACCESS_COARSE_LOCATION'
+      - 'android.permission.ACCESS_BACKGROUND_LOCATION'
+    false_positive_notes: "Bare 'location' is not matched (window.location). Store or branch coordinates are not user location."
+
+  - id: biometric_on_device
+    description: On-device biometric unlock (no template leaves the device).
+    line_patterns:
+      - 'BiometricPrompt|BiometricManager|FingerprintManager'
+      - 'LocalAuthentication|LAContext|evaluatePolicy'
+      - 'react-native-biometrics|expo-local-authentication|local_auth'
+    permissions:
+      - 'android.permission.USE_BIOMETRIC'
+      - 'android.permission.USE_FINGERPRINT'
+    false_positive_notes: "Platform APIs keep biometric templates on the device; the app receives only success or failure."
+
+  - id: biometric_data
+    description: Collection or storage of biometric data (face, fingerprint, voice templates; selfies for face verification).
+    field_names:
+      - 'face_?(template|encoding|embedding|vector|print|image|photo|scan)|faceprint|fingerprint_?(template|image|data)|voice_?print|iris_?(scan|template)|biometric_?(template|data)|selfie(_?(image|photo|url|path))?|liveness(_?(check|result|score))?'
+    line_patterns:
+      - '\bface_recognition\b|face-api|\bfaceapi\b|FaceNet|DeepFace|insightface'
+      - '\b(CompareFaces|IndexFaces|SearchFacesByImage|DetectFaces)\b'
+      - '/face/v1\.0/'
+    false_positive_notes: "A selfie used only as a profile photo is a photo, not biometric data; confirm whether it feeds face matching."
+
+  - id: health
+    description: Health, medical and disability information.
+    field_names:
+      - 'health(_?(condition|status|record|info|data))?|medical(_?(history|record|condition|certificate|info))?|diagnos[ie]s|allerg(y|ies)|medication|prescription|symptoms?|blood_?(type|pressure|sugar)|disease|illness|disability|vaccin\w*|covid\w*|pregnan\w*|mental_?health|bmi'
+    line_patterns:
+      - 'androidx\.health\.connect|HealthConnectClient'
+      - 'HKHealthStore|HealthKit'
+      - 'android\.permission\.health\.'
+    permissions:
+      - 'android.permission.BODY_SENSORS'
+    false_positive_notes: "'health' in /health or /healthz endpoints is a service check, not health data."
+
+  - id: religion_philosophy
+    description: Religious or philosophical affiliation.
+    field_names:
+      - 'religion|religious_?affiliation|faith|church|philosophical_?(belief|affiliation)s?'
+
+  - id: ethnicity_race
+    description: Race, ethnic origin, color, indigenous group.
+    field_names:
+      - 'ethnicity|ethnic_?(origin|group)|race|skin_?colou?r|tribe|indigenous(_?(group|people))?'
+    false_positive_notes: "'race' can mean race conditions in code."
+
+  - id: political_affiliation
+    description: Political affiliation or opinions.
+    field_names:
+      - 'political_?(affiliation|party|view|opinion)s?|party_?affiliation'
+
+  - id: sexual_life
+    description: Sexual life or orientation.
+    field_names:
+      - 'sexual_?orientation|sexuality|sex_?life|lgbtq?\w*'
+
+  - id: education
+    description: Education records.
+    field_names:
+      - 'education(al)?(_?(attainment|background|level))?|school(_?name)?|university|college|grade_?level|year_?level|student_?(id|number|no)|lrn|gwa|transcript(_?of_?records)?|diploma'
+    false_positive_notes: "LRN is the PH Learner Reference Number. 'school' in an education product's own catalog may not be personal data."
+
+  - id: genetic
+    description: Genetic data.
+    field_names:
+      - 'genetic\w*|genome|dna(_?(test|result|sample))?'
+
+  - id: criminal_record
+    description: Criminal offences, proceedings and clearances.
+    field_names:
+      - 'criminal_?(record|history|case)|convictions?|offen[cs]es?|arrest(_?record)?|nbi_?clearance|police_?clearance'
+
+  - id: children
+    description: Indicators that children's data is processed.
+    field_names:
+      - 'is_?minor|child_?(name|age|birth\w*)|guardian\w*|parental_?consent|age_?gate|age_?verification|kid_?mode'
+    line_patterns:
+      - '\bage\w*\s*(<|<=)\s*1[0-8]\b'
+      - '\b(age|years)\w*\s*>=?\s*1[38]\b'
+    false_positive_notes: "Age checks that block minors are age gates: they still show minors may try to use the service."
+
+  - id: behavioral
+    description: Behavioral and tracking data (analytics events, session replay, profiling).
+    field_names:
+      - 'track(ing)?_?event|click_?stream|page_?view|session_?replay|heat_?map|user_?behaviou?r|recommendations?'
+    line_patterns:
+      - '\bgtag\(|\bfbq\(|dataLayer\.push'
+      - '\banalytics\.(track|page|identify|screen)\('
+      - '\bmixpanel\.(track|identify|people)'
+      - '\bamplitude\.(track|logEvent|identify)'
+      - '\bposthog\.(capture|identify)'
+      - '\blogEvent\(|\btrackEvent\('
+      - '\bFS\.identify|\bLogRocket\.identify|\bclarity\('
+
+  - id: communications
+    description: Communications content (chats, messages, uploaded files).
+    field_names:
+      - 'chat_?message|message_?(body|content|text)|direct_?message|conversation|attachment|uploaded_?file|file_?upload|voice_?note|call_?recording|sms_?body|email_?body'
+
+  - id: credentials
+    description: Passwords, PINs, tokens and secrets.
+    field_names:
+      - 'password|passwd|pass_?word|passphrase|pin(_?code)?|otp|api_?key|access_?token|refresh_?token|auth_?token|session_?token|jwt|private_?key|client_?secret|security_?(question|answer)'
+    false_positive_notes: "Password field names alone are expected; findings depend on how they are stored or logged."
+
+  - id: user_record
+    description: Whole user records or request bodies written to logs.
+    log_only: true
+    exact_names:
+      - 'user'
+      - 'users'
+      - 'customer'
+      - 'patient'
+      - 'profile'
+      - 'member'
+      - 'applicant'
+    line_patterns:
+      - '\breq\.body\b|\brequest\.(body|data|json|form|POST)\b|request\.get_json\(\)'
+      - 'JSON\.stringify\(\s*(user|customer|patient|profile|req\.body)'
+      - '\b(user|customer|patient|profile|member)\.(toJSON\(\)|__dict__|to_dict\(\)|dict\(\)|model_dump\(\))'

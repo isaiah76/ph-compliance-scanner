@@ -1,0 +1,119 @@
+# Jurisdiction-neutral code signals other than personal data categories.
+#
+# Read by scripts/find_personal_data.py and reported under "signals".
+# Same regex conventions as data-categories.yaml (Python re, case-insensitive
+# unless `case_sensitive: true`). `path_patterns` match the repo-relative path.
+# `redact: true` masks quoted values in the reported snippet (secrets).
+# `extract: host` reports the URL host found on the line.
+
+version: 1
+
+signals:
+
+  # ------------------------------------------------------------------ security
+  - id: weak_password_hash
+    group: security
+    line_patterns:
+      - '\bmd5\(|hashlib\.(md5|sha1)\('
+      - 'createHash\(\s*["\x27](md5|sha1)["\x27]'
+      - 'MessageDigest\.getInstance\(\s*"(MD5|SHA-?1)"'
+      - 'DigestUtils\.(md5|sha1)|CryptoJS\.(MD5|SHA1)|crypto-js/(md5|sha1)'
+      - '(MD5|SHA1|UnsaltedSHA1|UnsaltedMD5)PasswordHasher'
+  - id: possible_unsalted_hash
+    group: security
+    line_patterns:
+      - '(sha256|sha512)\(.*pass'
+      - 'createHash\(\s*["\x27]sha(256|512)["\x27]\).*pass'
+  - id: strong_password_hash
+    group: security
+    line_patterns:
+      - '\b(bcrypt|argon2|scrypt|pbkdf2)\b'
+      - '\b(make_password|check_password|set_password|generate_password_hash|check_password_hash)\('
+      - '(BCrypt|Argon2|SCrypt|Pbkdf2)PasswordEncoder|passlib'
+  - id: tls_verification_disabled
+    group: security
+    line_patterns:
+      - '\bverify\s*=\s*False\b'
+      - 'rejectUnauthorized\s*:\s*false'
+      - 'NODE_TLS_REJECT_UNAUTHORIZED'
+      - '\bCERT_NONE\b|InsecureSkipVerify\s*:\s*true'
+      - 'AllowAllHostnameVerifier|ALLOW_ALL_HOSTNAME_VERIFIER|trustAllCerts'
+      - 'onReceivedSslError[\s\S]*proceed\(\)'
+  - id: cleartext_http
+    group: security
+    line_patterns:
+      - '["\x27`]http://(?!localhost|127\.0\.0\.1|0\.0\.0\.0|10\.|192\.168\.|\[::1\]|schemas\.|www\.w3\.org|xmlns|example\.(com|org|net)|ns\.adobe\.com|purl\.org)'
+  - id: android_cleartext_allowed
+    group: security
+    line_patterns:
+      - 'usesCleartextTraffic\s*=\s*"true"'
+      - 'cleartextTrafficPermitted\s*=\s*"true"'
+  - id: hardcoded_secret
+    group: security
+    redact: true
+    line_patterns:
+      - '(api[_-]?key|secret|token|passw(or)?d)\w*["\x27]?\s*[:=]\s*["\x27][A-Za-z0-9_\-/+=]{12,}["\x27]'
+      - '\bAKIA[0-9A-Z]{16}\b'
+      - '\b(sk|rk)_live_[0-9a-zA-Z]{20,}'
+      - '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+  - id: encryption_used
+    group: security
+    line_patterns:
+      - '\bFernet\b|\bAESGCM\b|createCipheriv|Cipher\.getInstance'
+      - 'EncryptedSharedPreferences|SQLCipher|pgp_sym_encrypt|pgcrypto'
+      - 'Encrypted(Char|Text|Email)Field|encrypted_fields|django_cryptography'
+
+  # ----------------------------------------------------------- privacy notice
+  - id: privacy_notice
+    group: transparency
+    line_patterns:
+      - 'privacy[-_ ]?(policy|notice|statement)'
+      - '\bPrivacy(Policy|Notice)\b'
+      - '["\x27/]privacy["\x27/]'
+    path_patterns:
+      - '(^|/)privacy[-_]?(policy|notice)?[^/]*\.(html?|md|mdx|jsx?|tsx?|vue|svelte|txt)$'
+
+  # ------------------------------------------------------------ rights features
+  - id: rights_export
+    group: rights
+    line_patterns:
+      - '(export|download)[-_]?(my[-_]?)?(user[-_]?)?data|data[-_]?(export|portability)|exportUserData|takeout'
+  - id: rights_correction
+    group: rights
+    line_patterns:
+      - '(edit|update)[-_]?(my[-_]?)?(profile|account|user)\b|updateProfile|editProfile|ProfileEdit|AccountSettings'
+      - '["\x27]/(api/)?(users/)?me["\x27/]'
+  - id: rights_deletion
+    group: rights
+    line_patterns:
+      - 'delete[-_]?(my[-_]?)?account|deleteAccount|account[-_]?deletion|close[-_]?account|deactivate[-_]?account'
+      - 'delete[-_]?user\b|deleteUser|destroy_user|erase[-_]?(my[-_]?)?data|right[-_]?to[-_]?(be[-_]?forgotten|erasure)'
+  - id: rights_unsubscribe
+    group: rights
+    line_patterns:
+      - 'unsubscribe|opt[-_]?out|List-Unsubscribe|email[-_]?preferences|marketing[-_]?preferences'
+
+  # ---------------------------------------------------------------- retention
+  - id: retention_job
+    group: retention
+    line_patterns:
+      - '@periodic_task|beat_schedule|crontab\(|@Scheduled\b|cron\.schedule|node-cron|APScheduler|BackgroundScheduler'
+      - '\b(purge|retention_?(period|days)|data_?retention|expireAfterSeconds)\b'
+      - '\bolder_than\b|anonymi[sz]e'
+      - 'DELETE\s+FROM\s+\w+\s+WHERE\s+\w*(created|updated)_at\s*<'
+
+  # --------------------------------------------------------------- data stores
+  - id: data_store
+    group: data_store
+    line_patterns:
+      - '\b(mongoose|MongoClient|pymongo|psycopg2?|sqlalchemy|create_engine|sequelize|typeorm|TypeORM|knex|prisma|mysql2?|sqlite3|redis|ioredis)\b'
+      - '\bDATABASES\s*=|Room\.databaseBuilder|SQLiteOpenHelper|@Database\b'
+      - '\b(localStorage|sessionStorage|indexedDB|SharedPreferences|AsyncStorage)\b'
+      - '\b(firestore|getFirestore|FirebaseFirestore|dynamodb|DynamoDB|S3Client|boto3)\b'
+
+  # ----------------------------------------------------------- outbound hosts
+  - id: outbound_url
+    group: network
+    extract: host
+    line_patterns:
+      - 'https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
