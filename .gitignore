@@ -1,0 +1,23 @@
+# Private planning docs
+PROJECT_BRIEF.md
+docs/ROADMAP.md
+
+# Raw legal source downloads (provenance recorded in references/*/SOURCES.md)
+sources/raw/
+
+# Local Claude Code config
+CLAUDE.md
+.claude/
+
+# Scan output
+ph-compliance-report/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
