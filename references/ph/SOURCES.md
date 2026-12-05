@@ -39,7 +39,7 @@ Known conversion issues are listed in `PROOFREADING.md`.
 | RA-10173 | `DPA-of-2012_1.pdf` | 26 | `8e7c4e38fd1b3c3d38dd76dacef5074e77ce45410f0732d6c135a1d313a92033` | https://privacy.gov.ph/wp-content/uploads/2024/06/DPA-of-2012_1.pdf |
 | IRR-2016 | `20160825-IRR-RA-10173-data-privacy.pdf` | 49 | `205acdc4d2620602fb49dd3bc582ec5e8f15a0775a81c8abc6620aadbf4af4cb` | https://www.officialgazette.gov.ph/images/uploads/20160825-IRR-RA-10173-data-privacy.pdf |
 | IRR-AMENDED | `IRR_RA-10173-as-amended.pdf` | 29 | `1d8218f48661ea7fade72a3dda44de5a1cfc08cac50f857d5eb4248b5a45133d` | https://privacy.gov.ph/wp-content/uploads/2023/06/IRR_RA-10173-as-amended.pdf |
-| NPC-CIRC-16-03 | `sgd-npc-circular-16-03-personal-data-breach-management.pdf` | 11 | `167c9177cbffb84149d689625b95ff0fd5fa00cc47292e74c7d49709ba066103` | [[TO CONFIRM: exact URL used]] (privacy.gov.ph) |
+| NPC-CIRC-16-03 | `sgd-npc-circular-16-03-personal-data-breach-management.pdf` | 11 | `167c9177cbffb84149d689625b95ff0fd5fa00cc47292e74c7d49709ba066103` | https://privacy.gov.ph/wp-content/uploads/2022/01/sgd-npc-circular-16-03-personal-data-breach-management.pdf |
 | NPC-CIRC-2020-03 | `Circular-Data-Sharing-Agreement-amending-16-02-21-Dec-2020-clean-copy-FINAL-LYA-and-JDN-signed-minor-edit.pdf` | 9 | `bf1c08d0b724a0a48213247f20371434262bc5535738845fdd88db473ced85ce` | https://privacy.gov.ph/wp-content/uploads/2021/01/Circular-Data-Sharing-Agreement-amending-16-02-21-Dec-2020-clean-copy-FINAL-LYA-and-JDN-signed-minor-edit.pdf |
 | NPC-CIRC-2022-04 | `Circular-2022-04-1.pdf` | 16 | `ed55fe1814ff53c01d65a00581f4424271b778fa4b144ca66b63a13d6d14a36e` | https://privacy.gov.ph/wp-content/uploads/2023/05/Circular-2022-04-1.pdf |
 | NPC-CIRC-2023-04 | `NPC-Circular-No.-2023-04_Guidelines-on-Consent_07Nov2023.pdf` | 14 | `260acf8ed16bc30cbd0e3c01569d163141615a7ee58233e78dd2f39b87a07286` | https://privacy.gov.ph/wp-content/uploads/2023/11/NPC-Circular-No.-2023-04_Guidelines-on-Consent_07Nov2023.pdf |
@@ -68,4 +68,5 @@ Recorded only from the text of the bundled files. Amendments by instruments that
 ## Notes
 
 - The RA 10173 copy is NPC-hosted. It has not been cross-checked against the Official Gazette text.
-- Citation default: cite **IRR-AMENDED** for IRR provisions unless the user decides otherwise. IRR-2016 is kept for traceability. [[TO CONFIRM with user]]
+- Citation default (user decision, 2026-12-06): cite **IRR-AMENDED** for IRR provisions. IRR-2016 is kept for traceability only.
+- Sec. 3(j) "Personal data": rely on the IRR-AMENDED wording. The two readings coincide, because RA-10173 Sec. 3(l) and both IRRs at Sec. 3(t) define sensitive personal information as "personal information: …". The IRR-2016 phrase "all types of personal information" therefore already covers it. See `PROOFREADING.md` §1.

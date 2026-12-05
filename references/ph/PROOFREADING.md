@@ -8,12 +8,12 @@ Status key: `[ ]` open · `[x]` checked by user.
 
 A word-level diff of every section found these differences. Changes marked "as amended" or "superseded" in IRR-AMENDED are left out (Sec. 3(f), Sec. 20). So are footnote markers, heading case and quote style.
 
-- [ ] **Sec. 3(j) "Personal data" (substantive).**
+- [x] **Sec. 3(j) "Personal data".**
   - IRR-2016 (`irr-ra-10173-2016.md:305`): "“Personal data” refers to all types of personal information;"
   - IRR-AMENDED (`irr-ra-10173-as-amended.md:293`): "“Personal data” refers to all types of personal information and sensitive personal information;"
-  - No amendment note is given. Confirm which wording to rely on.
-- [ ] **Sec. 5 (typo).** IRR-2016 line 468 reads "including the the name"; IRR-AMENDED line 425 reads "including the name".
-- [ ] **Sec. 34 (typo).** IRR-2016 line 1721 reads "receipients"; IRR-AMENDED line 1424 reads "recipients".
+  - No amendment note is given. Resolved: rely on IRR-AMENDED. Sensitive personal information is defined as a kind of personal information (RA-10173 Sec. 3(l); IRR Sec. 3(t)), so the two wordings have the same scope.
+- [x] **Sec. 5 (typo, fixed in IRR-AMENDED).** IRR-2016 line 468 reads "including the the name"; IRR-AMENDED line 425 reads "including the name".
+- [x] **Sec. 34 (typo, fixed in IRR-AMENDED).** IRR-2016 line 1721 reads "receipients"; IRR-AMENDED line 1424 reads "recipients".
 
 ## 2. Tables
 
