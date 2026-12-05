@@ -78,6 +78,7 @@ signals:
     group: rights
     line_patterns:
       - '(export|download)[-_]?(my[-_]?)?(user[-_]?)?data|data[-_]?(export|portability)|exportUserData|takeout'
+      - '["\x27/](me|account|profile|users?)/(export|download)\b'
   - id: rights_correction
     group: rights
     line_patterns:
@@ -88,6 +89,7 @@ signals:
     line_patterns:
       - 'delete[-_]?(my[-_]?)?account|deleteAccount|account[-_]?deletion|close[-_]?account|deactivate[-_]?account'
       - 'delete[-_]?user\b|deleteUser|destroy_user|erase[-_]?(my[-_]?)?data|right[-_]?to[-_]?(be[-_]?forgotten|erasure)'
+      - '\.delete\(\s*["\x27][^"\x27]*/(me|account|profile|users?)\b'
   - id: rights_unsubscribe
     group: rights
     line_patterns:

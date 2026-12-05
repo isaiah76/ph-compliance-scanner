@@ -81,6 +81,18 @@ class ConsentFlowTests(unittest.TestCase):
         self.assertTrue(any(r["line"] == 3 for r in out["consent_records"]))
         self.assertEqual(out["pre_ticked"], [])
 
+    def test_gated_script_file_and_sql_default(self):
+        out = self.scan({
+            "public/index.html": '<script type="text/plain" data-category="analytics" src="/js/analytics.js"></script>\n',
+            "public/js/analytics.js": "posthog.init('k', { api_host: 'https://eu.i.posthog.com' })\n",
+            "schema.sql": "CREATE TABLE s (marketing_opt_in BOOLEAN NOT NULL DEFAULT TRUE);\n",
+        })
+        t = out["trackers"][0]
+        self.assertTrue(t["gated"])
+        self.assertEqual((t["gate"]["file"], t["gate"]["line"]), ("public/index.html", 1))
+        self.assertEqual(out["summary"]["pre_ticked"], 1)
+        self.assertEqual(out["pre_ticked"][0]["kind"], "default_true")
+
 
 if __name__ == "__main__":
     unittest.main()

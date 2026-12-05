@@ -36,6 +36,7 @@ from detect_sdks import Catalog, Detector  # noqa: E402
 
 DOC_EXTS = {".md", ".mdx", ".txt"}
 GATE_WINDOW = 8  # lines before a tracker init searched for a consent check
+SCRIPT_SRC = re.compile(r'<script\b[^>]*\bsrc\s*=\s*["\x27]([^"\x27?#]+)', re.I)
 
 PATTERNS = {
     "banner": [
@@ -76,6 +77,7 @@ CONSENT_WORDS = compile_required([r'consent|agree|marketing|newsletter|subscribe
 DEFAULT_TRUE = compile_required([
     r'(consent|marketing|newsletter|opt_?in|subscribe|promo|share|tracking)\w*\s*[:=].*default\s*[:=]\s*(True|true)',
     r'(consent|marketing|newsletter|opt_?in|subscribe|promo|share|tracking)\w*\s*[:=]\s*(useState\()?\s*(True|true)\b',
+    r'(consent|marketing|newsletter|opt_?in|subscribe|promo|share|tracking)\w*\s+(BOOLEAN|BOOL|TINYINT|INTEGER|INT)\b.*\bDEFAULT\s+(TRUE|1)\b',
 ])
 BUNDLED = compile_required([
     r'(agree|accept|consent)[^\n]{0,120}terms[^\n]{0,120}(marketing|newsletter|promotion|offers|third[-_ ]?part|partners|share)',
@@ -113,6 +115,14 @@ class ConsentScanner:
             detector.scan_file(rel, path)
             self.scan_lines(rel, lines, out)
 
+        # local scripts loaded only after consent: <script type="text/plain" data-category=... src="/js/x.js">
+        gated_srcs: dict[str, dict[str, Any]] = {}
+        for rel, lines in files.items():
+            for no, line in enumerate(lines, 1):
+                src, gate_m = SCRIPT_SRC.search(line), CONSENT_GATE.search(line)
+                if src and gate_m and "://" not in src.group(1):
+                    gated_srcs[src.group(1).lstrip("./")] = {"file": rel, "line": no, "match": gate_m.group(0)}
+
         for hit in detector.hits:
             spec = self.catalog.sdks[hit["sdk"]]
             if spec["purpose"] == "cmp":
@@ -124,8 +134,10 @@ class ConsentScanner:
                 for i in range(hit["line"] - 1, lo - 1, -1):
                     m = CONSENT_GATE.search(lines[i]) if i < len(lines) else None
                     if m:
-                        gate = {"line": i + 1, "match": m.group(0)}
+                        gate = {"file": hit["file"], "line": i + 1, "match": m.group(0)}
                         break
+                if gate is None:
+                    gate = next((g for src, g in gated_srcs.items() if hit["file"].endswith(src)), None)
                 out["trackers"].append({
                     "sdk": hit["sdk"], "purpose": spec["purpose"], "file": hit["file"],
                     "line": hit["line"], "via": hit["via"], "snippet": hit["snippet"],
@@ -140,6 +152,11 @@ class ConsentScanner:
             "has_reject_choice": bool(out["choices"]["reject"]),
             "has_preferences": bool(out["choices"]["preferences"]),
             "purposes": sorted({p["purpose"] for p in out["purposes"]}),
+            "pre_ticked": len(out["pre_ticked"]),
+            "withdrawal": len(out["withdrawal"]),
+            "consent_records": len(out["consent_records"]),
+            "bundled": len(out["bundled"]),
+            "implied": len(out["implied"]),
         }
         return {"tool": "detect_consent_flow", "files_scanned": len(files), **out}
 

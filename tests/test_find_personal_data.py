@@ -99,6 +99,17 @@ class ScannerTests(unittest.TestCase):
         hosts = {s.get("host") for s in out["signals"] if s["signal"] == "outbound_url"}
         self.assertIn("api.example-tracker.io", hosts)
 
+    def test_rights_routes_and_philsys_card(self):
+        with make_repo({"a.js": "app.get('/api/me/export', h)\napp.delete('/api/me', h)\n",
+                        "b.html": '<input name="philsysNumber" placeholder="PhilSys Card Number">\n'}) as d:
+            out = Scanner().scan(d)
+        sigs = {(s["signal"], s["line"]) for s in out["signals"] if s["file"] == "a.js"}
+        self.assertIn(("rights_export", 1), sigs)
+        self.assertIn(("rights_deletion", 2), sigs)
+        cats = {f["category"] for f in out["findings"] if f["file"] == "b.html"}
+        self.assertIn("gov_id_ph", cats)
+        self.assertNotIn("financial", cats)
+
     def test_user_record_needs_log_context(self):
         with make_repo({"a.py": "user = get_user()\n"}) as d:
             out = Scanner().scan(d)

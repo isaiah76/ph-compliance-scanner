@@ -141,7 +141,7 @@ categories:
   - id: financial
     description: Bank, card and e-wallet data, income.
     field_names:
-      - '(bank_?)?account_?(no|num|number)|iban|swift(_?code)?|routing_?number|card_?(no|num|number|pan)|credit_?card|debit_?card|cc_?(num|number|no)|cvv|cvc|card_?expiry|exp(iry)?_(month|year)|gcash(_?(no|number|account|mobile))?|maya_(no|number|account|mobile)|paymaya(_?(no|number|account))?|e_?wallet(_?(no|number|id))?|bank_?name|salary|monthly_?income|annual_?income|income'
+      - '(bank_?)?account_?(no|num|number)|iban|swift(_?code)?|routing_?number|(?<!sys_)card_?(no|num|number|pan)|credit_?card|debit_?card|cc_?(num|number|no)|cvv|cvc|card_?expiry|exp(iry)?_(month|year)|gcash(_?(no|number|account|mobile))?|maya_(no|number|account|mobile)|paymaya(_?(no|number|account))?|e_?wallet(_?(no|number|id))?|bank_?name|salary|monthly_?income|annual_?income|income'
     false_positive_notes: "Merchant or company bank details in config are not user data."
 
   - id: ip_address
