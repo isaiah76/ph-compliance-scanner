@@ -75,7 +75,8 @@ def load_json(path: Path, required: bool = True) -> Doc:
             raise Problems([f"missing file: {path}"])
         return {}
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        doc: Doc = json.loads(path.read_text(encoding="utf-8"))
+        return doc
     except ValueError as e:
         raise Problems([f"{path.name} is not valid JSON: {e}"])
 

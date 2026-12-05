@@ -22,7 +22,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import (compile_any, is_test_path, load_ref, read_lines, snippet,  # noqa: E402
+from common import (compile_any, compile_required, is_test_path, load_ref, read_lines, snippet,  # noqa: E402
                     walk, write_json, MAX_LINE_CHARS)
 
 NPM_SECTIONS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
@@ -55,7 +55,7 @@ class Catalog:
                 self.maven[n] = s["id"]
         self.hosts = [(s["id"], re.compile(r"(?<![\w.-])" + re.escape(h) + r"(?![\w-])", re.I))
                       for s in doc["sdks"] for h in s.get("script_hosts") or []]
-        self.code = [(s["id"], compile_any(s.get("line_patterns")))
+        self.code = [(s["id"], compile_required(s["line_patterns"]))
                      for s in doc["sdks"] if s.get("line_patterns")]
         self.maven_re = compile_any(
             [re.escape(m) + r"(?=[:\"'@\s)]|$)" for m in self.maven], 0)
@@ -64,7 +64,7 @@ class Catalog:
 class Detector:
     def __init__(self, catalog: Catalog | None = None) -> None:
         self.cat = catalog or Catalog()
-        self.hits = []
+        self.hits: list[dict[str, Any]] = []
 
     def add(self, sdk: str, rel: str, no: int, via: str, match: str, line: str, dev: bool = False) -> None:
         self.hits.append({"sdk": sdk, "file": rel, "line": no, "via": via, "match": match,
@@ -166,14 +166,14 @@ class Detector:
         for rel, path in walk(root):
             files += 1
             self.scan_file(rel, path)
-        found = {}
+        found: dict[str, list[dict[str, Any]]] = {}
         for h in self.hits:
             found.setdefault(h.pop("sdk"), []).append(h)
         keys = ("name", "vendor", "purpose", "tracker", "data_categories", "region", "sources", "notes")
         sdks = []
         for sid, evidence in found.items():
             spec = self.cat.sdks[sid]
-            entry = {"id": sid}
+            entry: dict[str, Any] = {"id": sid}
             entry.update({k: spec[k] for k in keys if k in spec})
             entry["dev_only"] = all(e["dev"] for e in evidence)
             entry["evidence"] = evidence

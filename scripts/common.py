@@ -132,6 +132,14 @@ def compile_any(patterns: list[str] | None, flags: int = re.I) -> re.Pattern[str
     return re.compile("|".join(f"(?:{p})" for p in patterns), flags)
 
 
+def compile_required(patterns: list[str], flags: int = re.I) -> re.Pattern[str]:
+    """Like compile_any, for pattern lists that are never empty."""
+    rx = compile_any(patterns, flags)
+    if rx is None:
+        raise ValueError("empty pattern list")
+    return rx
+
+
 def compile_tokens(patterns: list[str] | None) -> re.Pattern[str] | None:
     """Regex that must cover whole `_`-separated tokens of a normalized name."""
     if not patterns:

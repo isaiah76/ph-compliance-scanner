@@ -61,12 +61,12 @@ class Scanner:
                 "line": compile_any(s.get("line_patterns"), flags),
                 "path": compile_any(s.get("path_patterns"), flags),
             })
-        self._name_cache = {}
+        self._name_cache: dict[str, tuple[Category, ...]] = {}
 
     def context(self, rel: str, line: str) -> str:
         for cid, line_re, path_re in self.contexts:
             if (line_re and line_re.search(line)) or (path_re and path_re.search(rel)):
-                return cid
+                return str(cid)
         return "code"
 
     def categories_for_name(self, name: str) -> tuple[Category, ...]:
@@ -78,7 +78,7 @@ class Scanner:
 
     def scan_line(self, rel: str, line: str) -> list[tuple[Category, str, str]]:
         """Return [(category, via, match)] for one line."""
-        hits = {}
+        hits: dict[str, tuple[Category, str, str]] = {}
         names = names_in(line)
         for name in names:
             for cat in self.categories_for_name(name):

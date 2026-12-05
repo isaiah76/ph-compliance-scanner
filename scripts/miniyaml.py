@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Any, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 __all__ = ["YamlError", "load", "load_file"]
 
@@ -141,8 +141,8 @@ def _block(lines: List[Line], i: int, indent: int) -> Tuple[Any, int]:
     return _map(lines, i, ind)
 
 
-def _seq(lines: List[Line], i: int, indent: int) -> Tuple[list, int]:
-    items = []
+def _seq(lines: List[Line], i: int, indent: int) -> Tuple[List[Any], int]:
+    items: List[Any] = []
     while i < len(lines):
         lineno, ind, content = lines[i]
         if ind < indent:
@@ -168,8 +168,8 @@ def _seq(lines: List[Line], i: int, indent: int) -> Tuple[list, int]:
     return items, i
 
 
-def _map(lines: List[Line], i: int, indent: int) -> Tuple[dict, int]:
-    result: dict = {}
+def _map(lines: List[Line], i: int, indent: int) -> Tuple[Dict[str, Any], int]:
+    result: Dict[str, Any] = {}
     while i < len(lines):
         lineno, ind, content = lines[i]
         if ind < indent:

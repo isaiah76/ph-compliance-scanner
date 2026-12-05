@@ -64,13 +64,13 @@ def git_commit(repo: str | Path) -> tuple[str | None, str | None]:
 
 def plugin_version() -> str | None:
     try:
-        return json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
+        return str(json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"])
     except (OSError, ValueError, KeyError):
         return None
 
 
 def categories_view(findings: list[dict[str, Any]], classification: dict[str, Any]) -> list[dict[str, Any]]:
-    by_cat = {}
+    by_cat: dict[str, list[dict[str, Any]]] = {}
     for f in findings:
         by_cat.setdefault(f["category"], []).append(f)
     cls = {c["category"]: c for c in classification["classifications"]}
@@ -96,7 +96,7 @@ def categories_view(findings: list[dict[str, Any]], classification: dict[str, An
 
 
 def signals_view(signals: list[dict[str, Any]]) -> dict[str, dict[str, list[dict[str, Any]]]]:
-    groups = {}
+    groups: dict[str, dict[str, list[dict[str, Any]]]] = {}
     for s in signals:
         if s["signal"] == "outbound_url":
             continue
@@ -107,7 +107,7 @@ def signals_view(signals: list[dict[str, Any]]) -> dict[str, dict[str, list[dict
 
 def hosts_view(signals: list[dict[str, Any]], catalog: Catalog) -> list[dict[str, Any]]:
     sdk_hosts = {h.lower(): s["id"] for s in catalog.sdks.values() for h in s.get("script_hosts") or []}
-    hosts = {}
+    hosts: dict[str, dict[str, Any]] = {}
     for s in signals:
         if s["signal"] != "outbound_url" or not s.get("host"):
             continue

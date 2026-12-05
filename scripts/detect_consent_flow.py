@@ -30,7 +30,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import (compile_any, is_comment, is_test_path, read_lines, snippet,  # noqa: E402
+from common import (compile_required, is_comment, is_test_path, read_lines, snippet,  # noqa: E402
                     walk, write_json, MAX_LINE_CHARS)
 from detect_sdks import Catalog, Detector  # noqa: E402
 
@@ -60,7 +60,7 @@ PATTERNS = {
         r'by\s+(using|continuing|signing\s+up|registering|creating\s+an\s+account|clicking|accessing)[^"\x27<]{0,80}\b(you\s+)?(agree|consent|accept)',
     ],
 }
-CONSENT_GATE = compile_any([
+CONSENT_GATE = compile_required([
     r'type\s*=\s*["\x27]text/plain["\x27]',
     r'data-(cookieconsent|category|cookiecategory|consent)\s*=',
     r'optanon-category-|class\s*=\s*["\x27][^"\x27]*cmplz',
@@ -70,14 +70,14 @@ CONSENT_GATE = compile_any([
     r'requestTrackingAuthorization|ATTrackingManager|ConsentInformation|UserMessagingPlatform|\bUMP\b',
     r'collection_?enabled|setAnalyticsCollectionEnabled\(\s*true|setDataCollectionEnabled',
 ])
-CHECKBOX = compile_any([r'type\s*=\s*["\x27]checkbox["\x27]|\bCheckbox\b|\bCheckBox\b|\bSwitch\b|\bToggle\b'])
-CHECKED = compile_any([r'\bchecked(\s*=\s*["\x27{]?\s*(true|checked)?)?(?=[\s/>}]|$)|defaultChecked|isChecked\s*=\s*true|android:checked\s*=\s*"true"'])
-CONSENT_WORDS = compile_any([r'consent|agree|marketing|newsletter|subscribe|promo|offers|third[-_ ]?part|share|partners|personali[sz]|analytics|tracking'])
-DEFAULT_TRUE = compile_any([
+CHECKBOX = compile_required([r'type\s*=\s*["\x27]checkbox["\x27]|\bCheckbox\b|\bCheckBox\b|\bSwitch\b|\bToggle\b'])
+CHECKED = compile_required([r'\bchecked(\s*=\s*["\x27{]?\s*(true|checked)?)?(?=[\s/>}]|$)|defaultChecked|isChecked\s*=\s*true|android:checked\s*=\s*"true"'])
+CONSENT_WORDS = compile_required([r'consent|agree|marketing|newsletter|subscribe|promo|offers|third[-_ ]?part|share|partners|personali[sz]|analytics|tracking'])
+DEFAULT_TRUE = compile_required([
     r'(consent|marketing|newsletter|opt_?in|subscribe|promo|share|tracking)\w*\s*[:=].*default\s*[:=]\s*(True|true)',
     r'(consent|marketing|newsletter|opt_?in|subscribe|promo|share|tracking)\w*\s*[:=]\s*(useState\()?\s*(True|true)\b',
 ])
-BUNDLED = compile_any([
+BUNDLED = compile_required([
     r'(agree|accept|consent)[^\n]{0,120}terms[^\n]{0,120}(marketing|newsletter|promotion|offers|third[-_ ]?part|partners|share)',
     r'(agree|accept|consent)[^\n]{0,120}(marketing|newsletter|promotion|offers|third[-_ ]?part|partners)[^\n]{0,120}terms',
 ])
@@ -89,7 +89,7 @@ NOT_PURPOSE = re.compile(r'consent_(at|date|timestamp|time|version|given|record|
 class ConsentScanner:
     def __init__(self, catalog: Catalog | None = None) -> None:
         self.catalog = catalog or Catalog()
-        self.res = {k: compile_any(v) for k, v in PATTERNS.items()}
+        self.res = {k: compile_required(v) for k, v in PATTERNS.items()}
 
     @staticmethod
     def item(rel: str, no: int, line: str, **extra: Any) -> dict[str, Any]:
@@ -99,8 +99,8 @@ class ConsentScanner:
 
     def scan(self, root: str | Path) -> dict[str, Any]:
         root = Path(root)
-        out = {k: [] for k in ("cmp", "banner", "trackers", "pre_ticked", "purposes", "withdrawal",
-                               "consent_records", "bundled", "implied")}
+        out: dict[str, Any] = {k: [] for k in ("cmp", "banner", "trackers", "pre_ticked", "purposes",
+                                               "withdrawal", "consent_records", "bundled", "implied")}
         out["choices"] = {"accept_all": [], "reject": [], "preferences": []}
 
         detector = Detector(self.catalog)
