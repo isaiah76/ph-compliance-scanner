@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Patient intake</title></head>
+<body>
+  <h1>Patient intake form</h1>
+  <p>Please complete this form before your consultation. See our <a href="/privacy">Privacy Notice</a>.</p>
+  <form action="/intake" method="post">
+    <label>Full name <input name="full_name" required></label>
+    <label>Date of birth <input type="date" name="birth_date" required></label>
+    <label>Mobile number <input type="tel" name="mobile_number"></label>
+    <label>Email <input type="email" name="email"></label>
+    <label>Current symptoms <textarea name="symptoms"></textarea></label>
+    <label>Medical history <textarea name="medical_history"></textarea></label>
+    <label>Allergies <input name="allergies"></label>
+    <label>Current medications <input name="medications"></label>
+    <label>Blood type
+      <select name="blood_type">
+        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+      </select>
+    </label>
+    <button type="submit">Submit</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Create your account</title></head>
+<body>
+  <h1>Create your account</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p>Read our <a href="{% url 'privacy' %}">Privacy Notice</a> before you register.</p>
+    <button type="submit">Register</button>
+  </form>
+</body>
+</html>

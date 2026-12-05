@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Open your wallet</title></head>
+<body>
+  <h1>Open your Paluwagan Wallet</h1>
+  <form action="/api/onboarding" method="post" enctype="multipart/form-data">
+    <input name="firstName" placeholder="First name" required>
+    <input name="lastName" placeholder="Last name" required>
+    <input type="date" name="birthDate" required>
+    <input type="tel" name="mobileNumber" required>
+    <input type="email" name="email" required>
+    <input type="password" name="password" minlength="12" required>
+    <input name="tinNumber" placeholder="TIN (000-000-000)" pattern="\d{3}-\d{3}-\d{3}">
+    <input name="sssNumber" placeholder="SSS number">
+    <input name="philsysNumber" placeholder="PhilSys Card Number (PCN)" required>
+    <label>Photo of your ID <input type="file" name="idPhoto" accept="image/*" required></label>
+    <label>Take a selfie <input type="file" name="selfie" accept="image/*" capture="user" required></label>
+    <label><input type="checkbox" name="termsAccepted" value="true" required>
+      I agree to the <a href="/terms.html">Terms of Service</a> and <a href="/privacy.html">Privacy Notice</a>.</label>
+    <button type="submit">Verify and open wallet</button>
+  </form>
+</body>
+</html>

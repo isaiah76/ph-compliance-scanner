@@ -1,0 +1,11 @@
+{
+  "name": "lutong-bahay",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Lutong Bahay recipes site.",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.12.0"
+  }
+}
