@@ -13,8 +13,9 @@ Legal basis text is copied from references/<jurisdiction>/obligations.yaml
 by obligation ID; agents never supply quotes. The script exits with status 1
 and lists every problem if the findings file is invalid: unknown or
 unapproved obligation, missing or out-of-range file:line evidence, bad
-severity or confidence, or an approved code obligation that was not
-evaluated.
+severity or confidence, an approved code obligation that was not
+evaluated, a legal citation that verify_citations.py rejects, or banned
+wording in agent-written text.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from verify_citations import Verifier  # noqa: E402
 from common import REFERENCES, SKIP_DIRS, MAX_FILE_BYTES, MAX_LINE_CHARS, load_ref, snippet, write_json  # noqa: E402
 
 LEVELS = ("high", "medium", "low")
@@ -237,7 +239,7 @@ def build_report(repo: Path, out_dir: Path, jurisdiction: str, findings_path: Pa
         "third-party dashboards and contracts were not.",
     ] + list(review.get("scope_notes", []))
 
-    return {
+    report = {
         "schema": 1,
         "metadata": meta,
         "summary": {
@@ -260,6 +262,13 @@ def build_report(repo: Path, out_dir: Path, jurisdiction: str, findings_path: Pa
         "verification": findings.get("verification", {}),
         "disclaimer": DISCLAIMER,
     }
+    check = Verifier(jurisdiction)
+    check.json_doc({k: report[k] for k in ("findings", "no_gap_found", "not_applicable",
+                                          "questions_for_your_organization", "verification")}, "report")
+    check.json_doc(report["summary"]["scope_notes"], "scope_notes")
+    if check.problems:
+        raise Problems(check.problems)
+    return report
 
 
 # ------------------------------------------------------------------ markdown

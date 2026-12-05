@@ -121,10 +121,13 @@ class Verifier:
         except (OSError, ValueError) as e:
             self.problems.append(f"{path.name}: cannot read JSON: {e}")
             return
-        for where, node in walk(doc, path.name):
+        self.json_doc(doc, path.name)
+
+    def json_doc(self, doc: Any, name: str) -> None:
+        for where, node in walk(doc, name):
             if isinstance(node, dict) and {"instrument", "quote"} <= node.keys():
                 self.citation(node, where)
-        for where, key, text in strings(doc, path.name):
+        for where, key, text in strings(doc, name):
             if key not in NOT_AUTHORED:
                 self.wording(text, where)
 

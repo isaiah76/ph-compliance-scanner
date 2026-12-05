@@ -85,6 +85,15 @@ class RenderTests(unittest.TestCase):
         self.assertIn("line 99 out of range", text)
         self.assertIn("file not found in repo: ../etc/passwd", text)
 
+    def test_rejects_banned_wording(self):
+        doc = findings()
+        doc["findings"][0]["summary"] = "The signup flow violates the notice rule."
+        with make_repo(FILES) as d:
+            out = self.run_build(d, doc)
+            with self.assertRaises(Problems) as ctx:
+                build_report(Path(d), out, "ph", out / "findings.json")
+        self.assertIn('banned wording "violates"', ctx.exception.problems[0])
+
     def test_requires_every_code_obligation(self):
         with make_repo(FILES) as d:
             out = self.run_build(d, findings(not_applicable=[]))

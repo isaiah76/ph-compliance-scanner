@@ -59,7 +59,7 @@ Run the **ph-verifier** subagent with the same paths. It re-checks every finding
 python3 SCRIPTS/render_report.py REPO --out-dir OUT --jurisdiction J
 ```
 
-If it exits with status 1, it lists the problems. Send them to the ph-verifier subagent to fix `OUT/findings.json`, then render again. Stop after 2 failed attempts and show the problems to the user.
+It also re-verifies every legal citation and checks agent-written text for banned wording. If it exits with status 1, it lists the problems. Send them to the ph-verifier subagent to fix `OUT/findings.json`, then render again. Stop after 2 failed attempts and show the problems to the user.
 
 ### 6. Privacy notice (only if the user asked for one)
 

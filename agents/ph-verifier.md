@@ -51,6 +51,16 @@ Write `OUT/findings.json`: the same structure as `findings.candidate.json`, corr
 }
 ```
 
+## Final check
+
+After writing `OUT/findings.json`, run this command on its own:
+
+```bash
+python3 SKILL_DIR/scripts/verify_citations.py --jurisdiction J OUT/findings.json
+```
+
+It checks the bundled citations and looks for banned wording in the text you wrote. If it lists problems, fix them in `OUT/findings.json` and run it again. If a problem is in the bundled reference files rather than your output, do not edit them; report it in your summary.
+
 ## Rules
 
 - Use Bash only to run `python3` scripts in `SKILL_DIR/scripts/`. Make no network calls.
