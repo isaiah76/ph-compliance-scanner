@@ -52,9 +52,9 @@ Superscript markers come out of the PDF as digits attached to the preceding word
 - [ ] Hyphens at line ends are real hyphens, not word splits: "non-", "re-", "age-", "child-", "On-", "decision-", "web-", "straight-", "17-" + "01". Quotes across a line break must keep the hyphen.
 - [ ] The NPC letterhead on page 1 (address, contact lines) is kept in the preamble of the NPC issuances.
 
-## 7. OCR errors in the RA 10173 text layer
+## 7. Apparent OCR-type errors in the RA 10173 source
 
-The NPC-hosted RA PDF is a scan with an OCR text layer, and these words are misread. Quotes for citations must avoid them, or cite the parallel IRR provision instead.
+The NPC-hosted RA PDF has embedded fonts and is not a scan, so `pdftotext` extracts its text exactly. The typeset text itself contains these misreadings, probably carried over from an earlier digitization. Quotes for citations must avoid them, or cite the parallel IRR provision instead.
 
 - [ ] `ra-10173.md:132` Sec. 3(l)(3): "cm-rent" (probably "current").
 - [ ] `ra-10173.md:252` Sec. 7: "winch" (probably "which").
