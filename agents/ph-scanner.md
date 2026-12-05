@@ -53,6 +53,7 @@ Write `OUT/scanner_review.json` (valid JSON, UTF-8) with exactly these keys:
 
 - `category` values must be category ids from `data-categories.yaml`. `context` is one of `log`, `form`, `api`, `model`, `code`, `permission`.
 - Every entry needs a real `file` (path relative to `REPO`) and `line` you have opened.
+- `third_parties` lists only services that are not already in `OUT/sdks.json`. Put extra detail about a catalog SDK (such as which fields the app sends it) in `notes`.
 - `region` is "not stated" unless the code itself shows a region (for example an `eu.` API host).
 - Use empty lists when you have nothing to add.
 

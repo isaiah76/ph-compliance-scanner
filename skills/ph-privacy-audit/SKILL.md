@@ -29,6 +29,8 @@ Produce a technical gap analysis of the scanned code against data privacy obliga
 
 ## Workflow
 
+Run each script command exactly as shown, on its own: no `;`, `&&`, pipes or `echo`. That keeps it within the pre-approved `python3` rule.
+
 Tell the user in one line that the scan runs locally and that results go to `OUT`.
 
 ### 1. Deterministic scan
