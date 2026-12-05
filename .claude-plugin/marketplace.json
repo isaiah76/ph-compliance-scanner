@@ -1,0 +1,14 @@
+{
+  "name": "ph-compliance-scanner",
+  "description": "Philippine data privacy tooling for Claude Code.",
+  "owner": {
+    "name": "isaiah76"
+  },
+  "plugins": [
+    {
+      "name": "ph-compliance-scanner-skill",
+      "source": "./",
+      "description": "Philippine Data Privacy Act gap analysis for codebases."
+    }
+  ]
+}
