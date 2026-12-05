@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Run all scanners and merge their output into one data inventory.
+
+Usage: build_inventory.py REPO [--out-dir DIR] [--jurisdiction ph]
+
+Writes to DIR (default REPO/ph-compliance-report/):
+  personal_data.json  full find_personal_data.py output
+  sdks.json           full detect_sdks.py output
+  consent.json        full detect_consent_flow.py output
+  inventory.json      merged view: metadata (commit, scan date), data
+                      categories with the jurisdiction's classification,
+                      signals by group, outbound hosts, SDKs, consent summary
+Local only: reads files, makes no network calls.
+"""
+
+import argparse
+import json
+import sys
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from common import ROOT, load_ref, write_json  # noqa: E402
+from detect_consent_flow import ConsentScanner  # noqa: E402
+from detect_sdks import Catalog, Detector  # noqa: E402
+from find_personal_data import Scanner  # noqa: E402
+
+EVIDENCE_CAP = 50  # per category in inventory.json; full lists stay in personal_data.json
+
+
+def git_commit(repo):
+    """Return (commit sha, branch) read from .git files, or (None, None)."""
+    git = Path(repo) / ".git"
+    try:
+        if git.is_file():  # worktree or submodule: "gitdir: <path>"
+            target = git.read_text().split(":", 1)[1].strip()
+            git = (Path(repo) / target).resolve()
+        head = (git / "HEAD").read_text().strip()
+    except (OSError, IndexError):
+        return None, None
+    if not head.startswith("ref:"):
+        return head, None
+    ref = head.split(":", 1)[1].strip()
+    branch = ref.rsplit("refs/heads/", 1)[-1]
+    common = git
+    if (git / "commondir").is_file():
+        common = (git / (git / "commondir").read_text().strip()).resolve()
+    for base in (git, common):
+        ref_file = base / ref
+        if ref_file.is_file():
+            return ref_file.read_text().strip(), branch
+        packed = base / "packed-refs"
+        if packed.is_file():
+            for line in packed.read_text().splitlines():
+                if line.endswith(" " + ref):
+                    return line.split(" ", 1)[0], branch
+    return None, branch
+
+
+def plugin_version():
+    try:
+        return json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def categories_view(findings, classification):
+    by_cat = {}
+    for f in findings:
+        by_cat.setdefault(f["category"], []).append(f)
+    cls = {c["category"]: c for c in classification["classifications"]}
+    out = []
+    for cat, items in sorted(by_cat.items()):
+        c = cls.get(cat, {})
+        prod = [i for i in items if not i["in_test"]]
+        out.append({
+            "category": cat,
+            "classification": c.get("classification"),
+            "classification_status": c.get("status"),
+            "basis": c.get("basis", []),
+            "identity_fraud_data": bool(c.get("identity_fraud_data")),
+            "severity_as": c.get("severity_as"),
+            "occurrences": len(items),
+            "occurrences_outside_tests": len(prod),
+            "contexts": dict(Counter(i["context"] for i in items)),
+            "files": sorted({i["file"] for i in items}),
+            "evidence": (prod or items)[:EVIDENCE_CAP],
+            "evidence_truncated": max(0, len(prod or items) - EVIDENCE_CAP),
+        })
+    return out
+
+
+def signals_view(signals):
+    groups = {}
+    for s in signals:
+        if s["signal"] == "outbound_url":
+            continue
+        groups.setdefault(s["group"], {}).setdefault(s["signal"], []).append(
+            {k: s[k] for k in ("file", "line", "snippet", "in_test")})
+    return groups
+
+
+def hosts_view(signals, catalog):
+    sdk_hosts = {h.lower(): s["id"] for s in catalog.sdks.values() for h in s.get("script_hosts") or []}
+    hosts = {}
+    for s in signals:
+        if s["signal"] != "outbound_url" or not s.get("host"):
+            continue
+        h = hosts.setdefault(s["host"], {"host": s["host"], "sdk": sdk_hosts.get(s["host"]),
+                                         "count": 0, "outside_tests": 0, "evidence": []})
+        h["count"] += 1
+        h["outside_tests"] += not s["in_test"]
+        if len(h["evidence"]) < 5:
+            h["evidence"].append({"file": s["file"], "line": s["line"]})
+    return sorted(hosts.values(), key=lambda h: (-h["outside_tests"], h["host"]))
+
+
+def build(repo, jurisdiction="ph"):
+    repo = Path(repo).resolve()
+    catalog = Catalog()
+    pd = Scanner().scan(repo)
+    sdks = Detector(catalog).scan(repo)
+    consent = ConsentScanner(catalog).scan(repo)
+    classification = load_ref(f"{jurisdiction}/classification.yaml")
+    commit, branch = git_commit(repo)
+    inventory = {
+        "schema": 1,
+        "metadata": {
+            "repo_name": repo.name,
+            "commit": commit,
+            "branch": branch,
+            "scan_date": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+            "jurisdiction": jurisdiction,
+            "tool_version": plugin_version(),
+            "files_scanned": pd["files_scanned"],
+            "network_calls": 0,
+        },
+        "data_categories": categories_view(pd["findings"], classification),
+        "signals": signals_view(pd["signals"]),
+        "outbound_hosts": hosts_view(pd["signals"], catalog),
+        "sdks": [{k: v for k, v in s.items() if k != "evidence"} | {
+            "evidence": s["evidence"][:10]} for s in sdks["sdks"]],
+        "consent": consent["summary"],
+    }
+    return inventory, pd, sdks, consent
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("repo")
+    ap.add_argument("--out-dir")
+    ap.add_argument("--jurisdiction", default="ph")
+    args = ap.parse_args(argv)
+    if not Path(args.repo).is_dir():
+        ap.error(f"not a directory: {args.repo}")
+    if not (ROOT / "references" / args.jurisdiction / "classification.yaml").is_file():
+        ap.error(f"no classification for jurisdiction: {args.jurisdiction}")
+    out = Path(args.out_dir or Path(args.repo) / "ph-compliance-report")
+    inventory, pd, sdks, consent = build(args.repo, args.jurisdiction)
+    write_json(pd, out / "personal_data.json")
+    write_json(sdks, out / "sdks.json")
+    write_json(consent, out / "consent.json")
+    write_json(inventory, out / "inventory.json")
+    print(f"wrote {out}/inventory.json ({len(inventory['data_categories'])} categories, "
+          f"{len(inventory['sdks'])} SDKs, {inventory['metadata']['files_scanned']} files)")
+
+
+if __name__ == "__main__":
+    main()
