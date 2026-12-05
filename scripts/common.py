@@ -33,8 +33,9 @@ TEXT_EXTS = {
     ".dart", ".html", ".htm", ".xml", ".json", ".yaml", ".yml", ".toml",
     ".sql", ".prisma", ".gradle", ".properties", ".md", ".mdx", ".txt",
     ".plist", ".graphql", ".gql", ".cfg", ".ini", ".conf", ".sh", ".erb",
-    ".ejs", ".hbs", ".jinja", ".j2", ".twig", ".blade",
+    ".ejs", ".hbs", ".jinja", ".j2", ".twig", ".blade", ".in",
 }
+TEXT_NAMES = {"Pipfile"}
 MAX_FILE_BYTES = 1_000_000
 MAX_LINE_CHARS = 2000  # shortcut: longer lines (minified code) are skipped, not scanned
 
@@ -57,7 +58,7 @@ def walk(root):
             path = Path(dirpath) / name
             if name in LOCKFILES or name.startswith(".env") or name.endswith(".min.js"):
                 continue
-            if path.suffix.lower() not in TEXT_EXTS or path.is_symlink():
+            if (path.suffix.lower() not in TEXT_EXTS and name not in TEXT_NAMES) or path.is_symlink():
                 continue
             try:
                 if path.stat().st_size > MAX_FILE_BYTES:
