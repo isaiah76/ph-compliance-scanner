@@ -1,0 +1,182 @@
+"""Shared helpers for the scan scripts: file walking, identifier
+normalization, regex compilation, snippet masking and JSON output.
+
+Standard library only. No network access.
+"""
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from miniyaml import load_file
+
+ROOT = Path(__file__).resolve().parents[1]
+REFERENCES = ROOT / "references"
+
+SKIP_DIRS = {
+    ".git", ".hg", ".svn", "node_modules", "bower_components", "vendor",
+    ".venv", "venv", "env", "__pycache__", ".tox", ".mypy_cache",
+    ".pytest_cache", "dist", "build", "out", "target", ".gradle", ".idea",
+    ".vscode", ".next", ".nuxt", ".expo", "Pods", "coverage", ".cache",
+    "ph-compliance-report",
+}
+LOCKFILES = {
+    "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock",
+    "Pipfile.lock", "composer.lock", "Gemfile.lock", "Cargo.lock",
+    "gradle.lockfile", "bun.lockb", "uv.lock",
+}
+TEXT_EXTS = {
+    ".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".vue", ".svelte",
+    ".java", ".kt", ".kts", ".swift", ".m", ".go", ".rb", ".php", ".cs",
+    ".dart", ".html", ".htm", ".xml", ".json", ".yaml", ".yml", ".toml",
+    ".sql", ".prisma", ".gradle", ".properties", ".md", ".mdx", ".txt",
+    ".plist", ".graphql", ".gql", ".cfg", ".ini", ".conf", ".sh", ".erb",
+    ".ejs", ".hbs", ".jinja", ".j2", ".twig", ".blade",
+}
+MAX_FILE_BYTES = 1_000_000
+MAX_LINE_CHARS = 2000  # shortcut: longer lines (minified code) are skipped, not scanned
+
+TEST_PATH_RE = re.compile(r"(^|/)(tests?|__tests__|spec|specs|fixtures?|__mocks__|androidTest|testFixtures)(/|$)|[._-](test|spec)\.\w+$")
+
+HASH_COMMENT = {".py", ".rb", ".sh", ".yaml", ".yml", ".toml", ".properties",
+                ".cfg", ".ini", ".conf"}
+SLASH_COMMENT = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".java", ".kt",
+                 ".kts", ".swift", ".m", ".go", ".php", ".cs", ".dart",
+                 ".gradle", ".prisma", ".graphql", ".gql"}
+MARKUP_COMMENT = {".html", ".htm", ".xml", ".vue", ".svelte", ".plist"}
+
+
+def walk(root):
+    """Yield (relative posix path, absolute Path) for scannable text files."""
+    root = Path(root)
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for name in sorted(filenames):
+            path = Path(dirpath) / name
+            if name in LOCKFILES or name.startswith(".env") or name.endswith(".min.js"):
+                continue
+            if path.suffix.lower() not in TEXT_EXTS or path.is_symlink():
+                continue
+            try:
+                if path.stat().st_size > MAX_FILE_BYTES:
+                    continue
+            except OSError:
+                continue
+            yield path.relative_to(root).as_posix(), path
+
+
+def read_lines(path):
+    """Return the file's lines, or [] for binary or unreadable files."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        return []
+    if b"\0" in data[:8192]:
+        return []
+    return data.decode("utf-8", errors="replace").splitlines()
+
+
+def load_ref(rel):
+    return load_file(REFERENCES / rel)
+
+
+def is_test_path(rel):
+    return bool(TEST_PATH_RE.search(rel))
+
+
+def is_comment(rel, line):
+    s = line.lstrip()
+    ext = Path(rel).suffix.lower()
+    if ext in HASH_COMMENT:
+        return s.startswith("#")
+    if ext in SLASH_COMMENT:
+        return s.startswith(("//", "/*", "*"))
+    if ext in MARKUP_COMMENT:
+        return s.startswith("<!--")
+    return False
+
+
+_CAMEL1 = re.compile(r"([a-z0-9])([A-Z])")
+_CAMEL2 = re.compile(r"([A-Z]+)([A-Z][a-z])")
+_SEP = re.compile(r"[^A-Za-z0-9]+")
+
+
+def normalize(name):
+    """userEmail, user-email, USER_EMAIL, "User email" -> user_email."""
+    name = _CAMEL2.sub(r"\1_\2", _CAMEL1.sub(r"\1_\2", name))
+    return _SEP.sub("_", name).strip("_").lower()
+
+
+_IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_$-]*")
+_SHORT_STRING = re.compile(r"[\"'`]([^\"'`\n]{1,40})[\"'`]")
+
+
+def names_in(line):
+    """Normalized identifiers and short string literals on a line."""
+    names = {normalize(m.group(0).rstrip("-")) for m in _IDENT.finditer(line)}
+    names.update(normalize(m.group(1)) for m in _SHORT_STRING.finditer(line))
+    names.discard("")
+    return names
+
+
+def compile_any(patterns, flags=re.I):
+    """One regex matching any pattern, or None for an empty list."""
+    if not patterns:
+        return None
+    return re.compile("|".join(f"(?:{p})" for p in patterns), flags)
+
+
+def compile_tokens(patterns):
+    """Regex that must cover whole `_`-separated tokens of a normalized name."""
+    if not patterns:
+        return None
+    return re.compile("(?<![a-z0-9])(?:" + "|".join(f"(?:{p})" for p in patterns) + ")(?![a-z0-9])", re.I)
+
+
+def compile_exact(patterns):
+    if not patterns:
+        return None
+    return re.compile("^(?:" + "|".join(f"(?:{p})" for p in patterns) + ")$", re.I)
+
+
+_QUOTED = re.compile(r"([\"'`])[^\"'`]{4,}\1")
+_LONG_DIGITS = re.compile(r"\d(?:[\d\s-]{5,})\d")
+
+
+def mask_digits(text):
+    """Hide all but the last 2 digits of runs of 7+ digits (phone, ID numbers)."""
+    def repl(m):
+        s = m.group(0)
+        if sum(c.isdigit() for c in s) < 7:
+            return s
+        keep = 2
+        out = []
+        for c in reversed(s):
+            if c.isdigit():
+                out.append(c if keep > 0 else "#")
+                keep -= 1
+            else:
+                out.append(c)
+        return "".join(reversed(out))
+    return _LONG_DIGITS.sub(repl, text)
+
+
+def snippet(line, redact=False, limit=200):
+    """Trimmed line for reports. Long digit runs are always masked; quoted
+    values are masked when redact is set (secrets)."""
+    text = line.strip()
+    if redact:
+        text = _QUOTED.sub(lambda m: m.group(1) + "***" + m.group(1), text)
+    text = mask_digits(text)
+    return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
+def write_json(data, out=None):
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    if out:
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
