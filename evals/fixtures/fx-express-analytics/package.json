@@ -1,0 +1,16 @@
+{
+  "name": "fx-express-analytics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Eval fixture: signup with analytics and ad SDKs, no privacy notice.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.0.0",
+    "express": "^4.19.2",
+    "mixpanel": "^0.18.0"
+  }
+}
