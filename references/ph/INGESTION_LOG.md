@@ -1,0 +1,369 @@
+# Ingestion log
+
+## ra-10173 → references/ph/statutes/ra-10173.md
+
+- p1 bottom: dropped `1`
+- p2 bottom: dropped `2`
+- p3 bottom: dropped `3`
+- p4 bottom: dropped `4`
+- p5 bottom: dropped `5`
+- p6 bottom: dropped `6`
+- p7 bottom: dropped `7`
+- p8 bottom: dropped `8`
+- p9 bottom: dropped `9`
+- p10 bottom: dropped `10`
+- p11 bottom: dropped `11`
+- p12 bottom: dropped `12`
+- p13 bottom: dropped `13`
+- p14 bottom: dropped `14`
+- p15 bottom: dropped `15`
+- p16 bottom: dropped `16`
+- p17 bottom: dropped `17`
+- p18 bottom: dropped `18`
+- p19 bottom: dropped `19`
+- p20 bottom: dropped `20`
+- p21 bottom: dropped `21`
+- p22 bottom: dropped `22`
+- p23 bottom: dropped `23`
+- p24 bottom: dropped `24`
+- p25 bottom: dropped `25`
+- p26 bottom: dropped `26`
+- sections: 45 (1–45), footnotes: 0
+
+## irr-2016 → references/ph/regulations/irr-ra-10173-2016.md
+
+- p1 bottom: dropped `1`
+- p2 bottom: dropped `2`
+- p3 bottom: dropped `3`
+- p4 bottom: dropped `4`
+- p5 bottom: dropped `5`
+- p6 bottom: dropped `6`
+- p7 bottom: dropped `7`
+- p8 bottom: dropped `8`
+- p9 bottom: dropped `9`
+- p10 bottom: dropped `10`
+- p11 bottom: dropped `11`
+- p12 bottom: dropped `12`
+- p13 bottom: dropped `13`
+- p14 bottom: dropped `14`
+- p15 bottom: dropped `15`
+- p16 bottom: dropped `16`
+- p17 bottom: dropped `17`
+- p18 bottom: dropped `18`
+- p19 bottom: dropped `19`
+- p20 bottom: dropped `20`
+- p21 bottom: dropped `21`
+- p22 bottom: dropped `22`
+- p23 bottom: dropped `23`
+- p24 bottom: dropped `24`
+- p25 bottom: dropped `25`
+- p26 bottom: dropped `26`
+- p27 bottom: dropped `27`
+- p28 bottom: dropped `28`
+- p29 bottom: dropped `29`
+- p30 bottom: dropped `30`
+- p31 bottom: dropped `31`
+- p32 bottom: dropped `32`
+- p33 bottom: dropped `33`
+- p34 bottom: dropped `34`
+- p35 bottom: dropped `35`
+- p36 bottom: dropped `36`
+- p37 bottom: dropped `37`
+- p38 bottom: dropped `38`
+- p39 bottom: dropped `39`
+- p40 bottom: dropped `40`
+- p41 bottom: dropped `41`
+- p42 bottom: dropped `42`
+- p43 bottom: dropped `43`
+- p44 bottom: dropped `44`
+- p45 bottom: dropped `45`
+- p46 bottom: dropped `46`
+- p47 bottom: dropped `47`
+- p48 bottom: dropped `48`
+- p49 bottom: dropped `49`
+- sections: 72 (1–72), footnotes: 0
+
+## irr-amended → references/ph/regulations/irr-ra-10173-as-amended.md
+
+- p2 bottom: dropped `IRR OF RA 10173 Page 2 of 29`
+- p3 bottom: dropped `IRR OF RA 10173 Page 3 of 29`
+- p4 bottom: dropped `IRR OF RA 10173 Page 4 of 29`
+- p5 bottom: dropped `IRR OF RA 10173 Page 5 of 29`
+- p6 bottom: dropped `IRR OF RA 10173 Page 6 of 29`
+- p7 bottom: dropped `IRR OF RA 10173 Page 7 of 29`
+- p8 bottom: dropped `IRR OF RA 10173 Page 8 of 29`
+- p9 bottom: dropped `IRR OF RA 10173 Page 9 of 29`
+- p10 bottom: dropped `IRR OF RA 10173 Page 10 of 29`
+- p11 bottom: dropped `IRR OF RA 10173 Page 11 of 29`
+- p12 bottom: dropped `IRR OF RA 10173 Page 12 of 29`
+- p13 bottom: dropped `IRR OF RA 10173 Page 13 of 29`
+- p14 bottom: dropped `IRR OF RA 10173 Page 14 of 29`
+- p15 bottom: dropped `IRR OF RA 10173 Page 15 of 29`
+- p16 bottom: dropped `IRR OF RA 10173 Page 16 of 29`
+- p17 bottom: dropped `IRR OF RA 10173 Page 17 of 29`
+- p18 bottom: dropped `IRR OF RA 10173 Page 18 of 29`
+- p19 bottom: dropped `IRR OF RA 10173 Page 19 of 29`
+- p20 bottom: dropped `IRR OF RA 10173 Page 20 of 29`
+- p21 bottom: dropped `IRR OF RA 10173 Page 21 of 29`
+- p22 bottom: dropped `IRR OF RA 10173 Page 22 of 29`
+- p23 bottom: dropped `IRR OF RA 10173 Page 23 of 29`
+- p24 bottom: dropped `IRR OF RA 10173 Page 24 of 29`
+- p25 bottom: dropped `IRR OF RA 10173 Page 25 of 29`
+- p26 bottom: dropped `IRR OF RA 10173 Page 26 of 29`
+- p27 bottom: dropped `IRR OF RA 10173 Page 27 of 29`
+- p28 bottom: dropped `IRR OF RA 10173 Page 28 of 29`
+- p29 bottom: dropped `IRR OF RA 10173 Page 29 of 29`
+- p3: moved footnote(s) 1–2 to Footnotes
+- p8: moved footnote(s) 3–6 to Footnotes
+- p9: moved footnote(s) 7–12 to Footnotes
+- p12: moved footnote(s) 13–13 to Footnotes
+- p15: moved footnote(s) 14–14 to Footnotes
+- p16: moved footnote(s) 15–15 to Footnotes
+- p17: moved footnote(s) 16–16 to Footnotes
+- p18: moved footnote(s) 17–17 to Footnotes
+- p19: moved footnote(s) 18–19 to Footnotes
+- p21: moved footnote(s) 20–20 to Footnotes
+- p22: moved footnote(s) 21–21 to Footnotes
+- p23: moved footnote(s) 22–22 to Footnotes
+- p24: moved footnote(s) 23–24 to Footnotes
+- p25: moved footnote(s) 25–26 to Footnotes
+- sections: 72 (1–72), footnotes: 26
+
+## npc-circ-16-03 → references/ph/regulations/npc-circular-16-03.md
+
+- p2 top: dropped `NPC Circular No. 2016-03`
+- p2 top: dropped `Personal Data Breach Management`
+- p2 top: dropped `15 December 2016`
+- p2 bottom: dropped `2`
+- p3 top: dropped `NPC Circular No. 2016-03`
+- p3 top: dropped `Personal Data Breach Management`
+- p3 top: dropped `15 December 2016`
+- p3 bottom: dropped `3`
+- p4 top: dropped `NPC Circular No. 2016-03`
+- p4 top: dropped `Personal Data Breach Management`
+- p4 top: dropped `15 December 2016`
+- p4 bottom: dropped `4`
+- p5 top: dropped `NPC Circular No. 2016-03`
+- p5 top: dropped `Personal Data Breach Management`
+- p5 top: dropped `15 December 2016`
+- p5 bottom: dropped `5`
+- p6 top: dropped `NPC Circular No. 2016-03`
+- p6 top: dropped `Personal Data Breach Management`
+- p6 top: dropped `15 December 2016`
+- p6 bottom: dropped `6`
+- p7 top: dropped `NPC Circular No. 2016-03`
+- p7 top: dropped `Personal Data Breach Management`
+- p7 top: dropped `15 December 2016`
+- p7 bottom: dropped `7`
+- p8 top: dropped `NPC Circular No. 2016-03`
+- p8 top: dropped `Personal Data Breach Management`
+- p8 top: dropped `15 December 2016`
+- p8 bottom: dropped `8`
+- p9 top: dropped `NPC Circular No. 2016-03`
+- p9 top: dropped `Personal Data Breach Management`
+- p9 top: dropped `15 December 2016`
+- p9 bottom: dropped `9`
+- p10 top: dropped `NPC Circular No. 2016-03`
+- p10 top: dropped `Personal Data Breach Management`
+- p10 top: dropped `15 December 2016`
+- p10 bottom: dropped `10`
+- p11 top: dropped `NPC Circular No. 2016-03`
+- p11 top: dropped `Personal Data Breach Management`
+- p11 top: dropped `15 December 2016`
+- p11 bottom: dropped `11`
+- sections: 25 (1–25), footnotes: 0
+
+## npc-circ-2020-03 → references/ph/regulations/npc-circular-2020-03.md
+
+- p2 bottom: dropped `2`
+- p3 bottom: dropped `3`
+- p4 bottom: dropped `4`
+- p5 bottom: dropped `5`
+- p6 bottom: dropped `6`
+- p7 bottom: dropped `7`
+- p8 bottom: dropped `8`
+- p9 bottom: dropped `9`
+- sections: 21 (1–21), footnotes: 0
+
+## npc-circ-2022-04 → references/ph/regulations/npc-circular-2022-04.md
+
+- p1 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p1 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p1 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p2 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p2 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p2 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p3 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p3 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p3 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p4 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p4 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p4 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p5 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p5 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p5 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p6 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p6 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p6 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p7 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p7 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p7 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p8 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p8 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p8 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p9 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p9 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p9 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p10 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p10 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p10 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p11 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p11 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p11 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p12 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p12 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p12 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p13 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p13 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p13 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p14 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p14 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p14 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p15 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p15 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p15 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- p16 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p16 bottom: dropped `5th Floor, Philippine International Convention Center, Vicente Sotto Avenue, Pasay City, Metro Manila 1307`
+- p16 bottom: dropped `NPC_DIT_CRLR-V1.0,R0.0,22 June 2022`
+- sections: 42 (1–42), footnotes: 0
+
+## npc-circ-2023-04 → references/ph/regulations/npc-circular-2023-04.md
+
+- p1 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p1 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p2 bottom: dropped `2`
+- p2 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p2 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p3 bottom: dropped `3`
+- p3 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p3 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p4 bottom: dropped `4`
+- p4 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p4 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p5 bottom: dropped `5`
+- p5 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p5 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p6 bottom: dropped `6`
+- p6 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p6 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p7 bottom: dropped `7`
+- p7 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p7 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p8 bottom: dropped `8`
+- p8 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p8 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p9 bottom: dropped `9`
+- p9 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p9 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p10 bottom: dropped `10`
+- p10 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p10 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p11 bottom: dropped `11`
+- p11 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p11 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p12 bottom: dropped `12`
+- p12 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p12 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p13 bottom: dropped `13`
+- p13 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p13 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p14 bottom: dropped `14`
+- p14 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p14 bottom: dropped `Ref No.: PDD-23-00213 NPC_PPO_PDD_CIRC-V1.0, R1.0, 01 September 2023`
+- p2: moved footnote(s) 1–3 to Footnotes
+- p3: moved footnote(s) 4–5 to Footnotes
+- p4: moved footnote(s) 6–7 to Footnotes
+- p5: moved footnote(s) 8–8 to Footnotes
+- p7: moved footnote(s) 9–11 to Footnotes
+- p8: moved footnote(s) 12–14 to Footnotes
+- WARNING p9: footnote 17 found, expected 16
+- p9: moved footnote(s) 15–17 to Footnotes
+- p10: moved footnote(s) 18–20 to Footnotes
+- p11: moved footnote(s) 21–21 to Footnotes
+- sections: 27 (1–27), footnotes: 20
+
+## npc-circ-2023-06 → references/ph/regulations/npc-circular-2023-06.md
+
+- p1 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p1 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p2 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p2 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p3 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p3 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p4 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p4 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p5 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p5 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p6 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p6 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p7 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p7 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p8 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p8 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p9 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p9 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p10 bottom: dropped `URL: https//www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p10 bottom: dropped `NPC_DIT_CRLRV1.0, R1.0, 01 September 2023`
+- p6: moved footnote(s) 1–3 to Footnotes
+- sections: 40 (1–40), footnotes: 3
+
+## npc-adv-2023-01 → references/ph/advisories/npc-advisory-2023-01.md
+
+- p1 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p1 bottom: dropped `Ref No.: PDD-23-00003 NPC_PPO_PDD_AdTem-V1.0, R1.0, 01 September 2023`
+- p2 bottom: dropped `2`
+- p2 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p2 bottom: dropped `Ref No.: PDD-23-00003 NPC_PPO_PDD_AdTem-V1.0, R1.0, 01 September 2023`
+- p3 bottom: dropped `3`
+- p3 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p3 bottom: dropped `Ref No.: PDD-23-00003 NPC_PPO_PDD_AdTem-V1.0, R1.0, 01 September 2023`
+- p4 bottom: dropped `4`
+- p4 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. 8234-2228`
+- p4 bottom: dropped `Ref No.: PDD-23-00003 NPC_PPO_PDD_AdTem-V1.0, R1.0, 01 September 2023`
+- p2: moved footnote(s) 1–1 to Footnotes
+- sections: 9 (1–9), footnotes: 1
+
+## npc-adv-2024-03 → references/ph/advisories/npc-advisory-2024-03.md
+
+- p1 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p1 bottom: dropped `Ref No.: DPCD-24-00608 NPC_PPO_PDD_AdTem-V1.0, R2.0, 04 March 2024`
+- p2 bottom: dropped `2`
+- p2 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p2 bottom: dropped `Ref No.: DPCD-24-00608 NPC_PPO_PDD_AdTem-V1.0, R2.0, 04 March 2024`
+- p3 bottom: dropped `3`
+- p3 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p3 bottom: dropped `Ref No.: DPCD-24-00608 NPC_PPO_PDD_AdTem-V1.0, R2.0, 04 March 2024`
+- p4 bottom: dropped `4`
+- p4 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p4 bottom: dropped `Ref No.: DPCD-24-00608 NPC_PPO_PDD_AdTem-V1.0, R2.0, 04 March 2024`
+- p5 bottom: dropped `5`
+- p5 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p5 bottom: dropped `Ref No.: DPCD-24-00608 NPC_PPO_PDD_AdTem-V1.0, R2.0, 04 March 2024`
+- p6 bottom: dropped `6`
+- p6 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p6 bottom: dropped `Ref No.: DPCD-24-00608 NPC_PPO_PDD_AdTem-V1.0, R2.0, 04 March 2024`
+- p1: moved footnote(s) 1–4 to Footnotes
+- p2: moved footnote(s) 5–7 to Footnotes
+- p3: moved footnote(s) 8–10 to Footnotes
+- p4: moved footnote(s) 11–15 to Footnotes
+- p5: moved footnote(s) 16–20 to Footnotes
+- sections: 6 (1–6), footnotes: 20
+
+## npc-adv-2025-01 → references/ph/advisories/npc-advisory-2025-01.md
+
+- p1 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p1 bottom: dropped `Ref No.: PDD-25-00268 NPC_PPO_PDD_AdTem-V2.0, R1.0, 24 March 2025`
+- p2 bottom: dropped `2`
+- p2 bottom: dropped `URL: https://www.privacy.gov.ph Email Add: info@privacy.gov.ph Tel No. +632 5322 1322`
+- p2 bottom: dropped `Ref No.: PDD-25-00268 NPC_PPO_PDD_AdTem-V2.0, R1.0, 24 March 2025`
+- sections: 2 (1–2), footnotes: 0
