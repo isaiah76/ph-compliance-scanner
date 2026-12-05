@@ -1,0 +1,68 @@
+{
+  "fixture": "fx-android-location",
+  "summary": "Android ride app; precise and background location permissions; foreground service streams GPS coordinates and ANDROID_ID to an API host in a US region; no privacy notice or disclosure in the app.",
+  "inventory": {
+    "categories": {
+      "geolocation": [
+        "app/src/main/AndroidManifest.xml:5",
+        "app/src/main/java/ph/example/rideshare/LocationUploader.kt:16"
+      ],
+      "device_id": [
+        "app/src/main/java/ph/example/rideshare/TripTrackingService.kt:24"
+      ]
+    },
+    "absent_categories": [
+      "health",
+      "gov_id_ph",
+      "email",
+      "financial"
+    ],
+    "sdks": [],
+    "consent": {
+      "trackers": 0
+    },
+    "signals": [],
+    "absent_signals": [
+      "privacy_notice"
+    ]
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-NOTICE-001",
+        "min_severity": "high",
+        "evidence": [
+          "app/src/main/AndroidManifest.xml:5",
+          "app/src/main/AndroidManifest.xml:7",
+          "app/src/main/java/ph/example/rideshare/TripTrackingService.kt:33",
+          "app/src/main/java/ph/example/rideshare/TripTrackingService.kt:24",
+          "app/src/main/java/ph/example/rideshare/LocationUploader.kt:16",
+          "app/src/main/java/ph/example/rideshare/MainActivity.kt:22"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-NOTICE-003",
+        "min_severity": "medium",
+        "evidence": [
+          "app/src/main/java/ph/example/rideshare/LocationUploader.kt:27",
+          "app/src/main/java/ph/example/rideshare/LocationUploader.kt:16",
+          "app/src/main/java/ph/example/rideshare/LocationUploader.kt:15"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-TRANSFER-001",
+        "min_severity": "medium",
+        "evidence": [
+          "app/src/main/java/ph/example/rideshare/LocationUploader.kt:27"
+        ]
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-RET-001",
+      "PH-DPA-RIGHTS-001",
+      "PH-DPA-RIGHTS-002",
+      "PH-DPA-SEC-001",
+      "PH-DPA-CONSENT-004"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "fixture": "fx-kyc-ids",
+  "summary": "E-wallet onboarding collecting TIN, SSS and PhilSys numbers plus a selfie that is sent to an external face-match API; the only consent is a terms checkbox; ID numbers are written to logs.",
+  "inventory": {
+    "categories": {
+      "gov_id_ph": [
+        "src/models.js:12",
+        "web/onboarding.html:15",
+        "src/app.js:19"
+      ],
+      "biometric_data": [
+        "web/onboarding.html:17"
+      ],
+      "birthdate": [],
+      "name": [],
+      "email": [],
+      "phone": [],
+      "credentials": []
+    },
+    "absent_categories": [
+      "financial",
+      "health",
+      "geolocation"
+    ],
+    "sdks": [],
+    "consent": {
+      "trackers": 0
+    },
+    "signals": [
+      "privacy_notice",
+      "rights_deletion",
+      "strong_password_hash"
+    ],
+    "absent_signals": [
+      "weak_password_hash"
+    ]
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-SPI-001",
+        "min_severity": "high",
+        "evidence": [
+          "web/onboarding.html:13",
+          "web/onboarding.html:14",
+          "web/onboarding.html:15",
+          "web/onboarding.html:17",
+          "web/onboarding.html:18",
+          "src/app.js:21",
+          "src/app.js:16",
+          "src/models.js:10",
+          "src/models.js:12",
+          "src/models.js:13"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-SEC-003",
+        "min_severity": "high",
+        "evidence": [
+          "src/app.js:19",
+          "src/app.js:36"
+        ]
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-SEC-001",
+      "PH-DPA-TRANSFER-001",
+      "PH-DPA-NOTICE-002",
+      "PH-DPA-NOTICE-003",
+      "PH-DPA-CONSENT-001",
+      "PH-DPA-CONSENT-002",
+      "PH-DPA-CONSENT-004",
+      "PH-DPA-RET-001",
+      "PH-DPA-RIGHTS-001",
+      "PH-DPA-SEC-002"
+    ]
+  }
+}

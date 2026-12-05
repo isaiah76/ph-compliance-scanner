@@ -1,0 +1,112 @@
+{
+  "fixture": "fx-express-analytics",
+  "summary": "Node/Express signup collecting name, email and mobile number; Google Analytics and Meta Pixel load on page load; name, email and phone sent to Mixpanel; contact details logged; no privacy notice; no access, correction or deletion path.",
+  "inventory": {
+    "categories": {
+      "name": [
+        "public/index.html:28"
+      ],
+      "email": [
+        "public/index.html:29",
+        "server.js:21"
+      ],
+      "phone": [
+        "public/index.html:30"
+      ],
+      "credentials": [],
+      "behavioral": []
+    },
+    "absent_categories": [
+      "health",
+      "gov_id_ph",
+      "biometric_data",
+      "geolocation",
+      "financial"
+    ],
+    "sdks": [
+      "google_analytics",
+      "meta_pixel",
+      "mixpanel"
+    ],
+    "consent": {
+      "cmp_found": false,
+      "trackers_ungated": 5
+    },
+    "signals": [
+      "data_store",
+      "strong_password_hash"
+    ],
+    "absent_signals": [
+      "privacy_notice",
+      "weak_password_hash",
+      "rights_deletion",
+      "rights_export"
+    ]
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-NOTICE-001",
+        "min_severity": "high",
+        "evidence": [
+          "public/index.html:28",
+          "public/index.html:29",
+          "public/index.html:30",
+          "server.js:14"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-NOTICE-003",
+        "min_severity": "high",
+        "evidence": [
+          "public/index.html:20",
+          "public/index.html:21",
+          "public/index.html:7",
+          "public/index.html:12",
+          "server.js:23"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-CONSENT-005",
+        "min_severity": "high",
+        "evidence": [
+          "public/index.html:20",
+          "public/index.html:21",
+          "public/index.html:22"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-SEC-003",
+        "min_severity": "medium",
+        "evidence": [
+          "server.js:21"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-TRANSFER-001",
+        "min_severity": "medium",
+        "evidence": [
+          "server.js:7",
+          "server.js:23"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-RIGHTS-001",
+        "min_severity": "medium",
+        "evidence": []
+      },
+      {
+        "obligation": "PH-DPA-RIGHTS-002",
+        "min_severity": "medium",
+        "evidence": []
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-RET-001",
+      "PH-DPA-SEC-001",
+      "PH-DPA-SEC-002",
+      "PH-DPA-CONSENT-001",
+      "PH-DPA-CONSENT-004"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "fixture": "fx-health-intake",
+  "summary": "Flask clinic intake form collecting symptoms, medical history, allergies, medications and blood type with no consent step. A privacy notice is linked.",
+  "inventory": {
+    "categories": {
+      "health": [
+        "clinic/models.py:20",
+        "clinic/templates/intake.html:12"
+      ],
+      "birthdate": [
+        "clinic/models.py:11"
+      ],
+      "name": [],
+      "email": [],
+      "phone": []
+    },
+    "absent_categories": [
+      "gov_id_ph",
+      "biometric_data",
+      "geolocation",
+      "financial"
+    ],
+    "sdks": [],
+    "consent": {
+      "trackers": 0,
+      "consent_records": 0
+    },
+    "signals": [
+      "privacy_notice",
+      "data_store"
+    ],
+    "absent_signals": []
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-SPI-001",
+        "min_severity": "high",
+        "evidence": [
+          "clinic/templates/intake.html:12",
+          "clinic/templates/intake.html:13",
+          "clinic/templates/intake.html:14",
+          "clinic/templates/intake.html:15",
+          "clinic/templates/intake.html:17",
+          "clinic/routes.py:33",
+          "clinic/models.py:20",
+          "clinic/models.py:21",
+          "clinic/templates/intake.html:7"
+        ]
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-NOTICE-002",
+      "PH-DPA-RET-001",
+      "PH-DPA-RIGHTS-001",
+      "PH-DPA-RIGHTS-002",
+      "PH-DPA-SEC-001",
+      "PH-DPA-CONSENT-004"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "fixture": "fx-no-rights",
+  "summary": "FastAPI shop with accounts (bcrypt passwords, privacy notice route) but no endpoint to view, correct, export or delete account data.",
+  "inventory": {
+    "categories": {
+      "email": [],
+      "name": [],
+      "phone": [],
+      "address": [
+        "app/db.py:17"
+      ],
+      "credentials": []
+    },
+    "absent_categories": [
+      "health",
+      "gov_id_ph",
+      "biometric_data",
+      "geolocation",
+      "financial"
+    ],
+    "sdks": [],
+    "consent": {
+      "trackers": 0
+    },
+    "signals": [
+      "privacy_notice",
+      "strong_password_hash",
+      "data_store"
+    ],
+    "absent_signals": [
+      "rights_export",
+      "rights_deletion",
+      "rights_correction",
+      "weak_password_hash"
+    ]
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-RIGHTS-001",
+        "min_severity": "medium",
+        "evidence": []
+      },
+      {
+        "obligation": "PH-DPA-RIGHTS-002",
+        "min_severity": "medium",
+        "evidence": []
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-NOTICE-002",
+      "PH-DPA-RET-001",
+      "PH-DPA-SEC-001"
+    ]
+  }
+}

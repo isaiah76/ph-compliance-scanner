@@ -1,0 +1,57 @@
+{
+  "fixture": "fx-clean",
+  "summary": "Event reminder service collecting only email; full privacy notice linked at the form; CMP with reject and preferences gating PostHog (EU); unticked optional marketing box with consent log; view, export, correct, unsubscribe and delete endpoints; retention job. Expect no high-severity findings.",
+  "inventory": {
+    "categories": {
+      "email": [
+        "db/schema.sql:3",
+        "public/index.html:14"
+      ]
+    },
+    "absent_categories": [
+      "health",
+      "gov_id_ph",
+      "biometric_data",
+      "geolocation",
+      "financial",
+      "credentials",
+      "phone",
+      "name"
+    ],
+    "sdks": [
+      "posthog",
+      "vanilla_cookieconsent"
+    ],
+    "consent": {
+      "cmp_found": true,
+      "trackers_ungated": 0,
+      "has_reject_choice": true,
+      "has_preferences": true,
+      "pre_ticked": 0
+    },
+    "signals": [
+      "privacy_notice",
+      "retention_job",
+      "rights_export",
+      "rights_deletion",
+      "rights_correction",
+      "rights_unsubscribe"
+    ],
+    "absent_signals": [
+      "weak_password_hash",
+      "hardcoded_secret"
+    ]
+  },
+  "findings": {
+    "required": [],
+    "acceptable": [
+      "PH-DPA-NOTICE-002",
+      "PH-DPA-RET-001",
+      "PH-DPA-SEC-001",
+      "PH-DPA-TRANSFER-001"
+    ],
+    "forbidden_severity": [
+      "high"
+    ]
+  }
+}

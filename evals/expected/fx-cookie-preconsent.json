@@ -1,0 +1,79 @@
+{
+  "fixture": "fx-cookie-preconsent",
+  "summary": "Recipe site with a cookie banner that only offers 'Accept all'; Google Analytics and TikTok Pixel load before any choice; partner-promos checkbox is pre-ticked and the column defaults to TRUE; no way to change the cookie choice later.",
+  "inventory": {
+    "categories": {
+      "email": [
+        "public/index.html:32"
+      ]
+    },
+    "absent_categories": [
+      "health",
+      "gov_id_ph",
+      "biometric_data",
+      "geolocation",
+      "financial"
+    ],
+    "sdks": [
+      "google_analytics",
+      "tiktok_pixel"
+    ],
+    "consent": {
+      "cmp_found": false,
+      "banner_found": true,
+      "has_reject_choice": false,
+      "has_preferences": false,
+      "trackers_ungated": 5,
+      "pre_ticked": 2,
+      "withdrawal": 0
+    },
+    "signals": [
+      "privacy_notice"
+    ],
+    "absent_signals": []
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-CONSENT-005",
+        "min_severity": "high",
+        "evidence": [
+          "public/index.html:7",
+          "public/index.html:12",
+          "public/index.html:19",
+          "public/index.html:20",
+          "public/index.html:18"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-CONSENT-001",
+        "min_severity": "high",
+        "evidence": [
+          "public/index.html:34",
+          "schema.sql:4"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-CONSENT-003",
+        "min_severity": "medium",
+        "evidence": [
+          "public/index.html:43",
+          "public/js/cookie-banner.js:7",
+          "public/js/cookie-banner.js:3",
+          "public/index.html:41"
+        ]
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-CONSENT-002",
+      "PH-DPA-CONSENT-004",
+      "PH-DPA-NOTICE-002",
+      "PH-DPA-NOTICE-003",
+      "PH-DPA-TRANSFER-001",
+      "PH-DPA-RET-001",
+      "PH-DPA-RIGHTS-001",
+      "PH-DPA-RIGHTS-002",
+      "PH-DPA-SEC-001"
+    ]
+  }
+}

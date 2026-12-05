@@ -1,0 +1,69 @@
+{
+  "fixture": "fx-django-logging",
+  "summary": "Django shop; registration logs the whole POST body (including the password) and prints the customer record; failed logins log email and IP; passwords hashed with unsalted MD5. Has a linked privacy notice, profile edit and account deletion.",
+  "inventory": {
+    "categories": {
+      "user_record": [
+        "accounts/views.py:19",
+        "accounts/views.py:30"
+      ],
+      "email": [
+        "accounts/views.py:44"
+      ],
+      "phone": [
+        "accounts/models.py:7"
+      ],
+      "address": [
+        "accounts/models.py:8"
+      ],
+      "credentials": []
+    },
+    "absent_categories": [
+      "health",
+      "gov_id_ph",
+      "biometric_data",
+      "geolocation",
+      "financial"
+    ],
+    "sdks": [],
+    "consent": {
+      "trackers": 0
+    },
+    "signals": [
+      "weak_password_hash",
+      "privacy_notice",
+      "rights_deletion",
+      "rights_correction"
+    ],
+    "absent_signals": [
+      "strong_password_hash"
+    ]
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-SEC-002",
+        "min_severity": "high",
+        "evidence": [
+          "accounts/views.py:23",
+          "accounts/views.py:41"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-SEC-003",
+        "min_severity": "medium",
+        "evidence": [
+          "accounts/views.py:19",
+          "accounts/views.py:30",
+          "accounts/views.py:44"
+        ]
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-NOTICE-002",
+      "PH-DPA-RET-001",
+      "PH-DPA-RIGHTS-001",
+      "PH-DPA-SEC-001"
+    ]
+  }
+}

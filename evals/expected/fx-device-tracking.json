@@ -1,0 +1,89 @@
+{
+  "fixture": "fx-device-tracking",
+  "summary": "React Native deals app; LogRocket session replay starts at launch; advertising ID, IP address and precise location are streamed to an ad-analytics collector; no privacy notice or consent.",
+  "inventory": {
+    "categories": {
+      "device_id": [
+        "src/tracking.js:14",
+        "android/app/src/main/AndroidManifest.xml:5"
+      ],
+      "ip_address": [
+        "src/tracking.js:15"
+      ],
+      "geolocation": [
+        "src/tracking.js:18",
+        "android/app/src/main/AndroidManifest.xml:4"
+      ]
+    },
+    "absent_categories": [
+      "health",
+      "gov_id_ph",
+      "email",
+      "financial"
+    ],
+    "sdks": [
+      "logrocket"
+    ],
+    "consent": {
+      "cmp_found": false,
+      "trackers_ungated": 1
+    },
+    "signals": [],
+    "absent_signals": [
+      "privacy_notice"
+    ]
+  },
+  "findings": {
+    "required": [
+      {
+        "obligation": "PH-DPA-NOTICE-001",
+        "min_severity": "high",
+        "evidence": [
+          "src/tracking.js:14",
+          "src/tracking.js:15",
+          "src/tracking.js:18",
+          "src/tracking.js:20",
+          "android/app/src/main/AndroidManifest.xml:4",
+          "android/app/src/main/AndroidManifest.xml:5",
+          "src/App.js:6"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-NOTICE-003",
+        "min_severity": "high",
+        "evidence": [
+          "src/App.js:6",
+          "src/tracking.js:5",
+          "src/tracking.js:20"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-CONSENT-005",
+        "min_severity": "high",
+        "evidence": [
+          "src/App.js:6",
+          "src/tracking.js:14",
+          "src/App.js:12",
+          "src/tracking.js:20"
+        ]
+      },
+      {
+        "obligation": "PH-DPA-TRANSFER-001",
+        "min_severity": "medium",
+        "evidence": [
+          "src/App.js:6",
+          "src/tracking.js:5"
+        ]
+      }
+    ],
+    "acceptable": [
+      "PH-DPA-RET-001",
+      "PH-DPA-RIGHTS-001",
+      "PH-DPA-RIGHTS-002",
+      "PH-DPA-SEC-001",
+      "PH-DPA-CONSENT-001",
+      "PH-DPA-CONSENT-003",
+      "PH-DPA-CONSENT-004"
+    ]
+  }
+}
