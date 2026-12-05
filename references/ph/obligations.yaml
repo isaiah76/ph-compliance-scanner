@@ -484,7 +484,8 @@ obligations:
   # ------------------------------------------------- organizational (questions only)
 
   - id: PH-DPA-ORG-001
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Designate a data protection officer
     category: organizational
     detectability: organizational
@@ -503,7 +504,8 @@ obligations:
     notes: "Not detectable in code."
 
   - id: PH-DPA-ORG-002
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Register data processing systems with the NPC where required
     category: organizational
     detectability: organizational
@@ -522,7 +524,8 @@ obligations:
     notes: "The scanner can point out SPI and profiling code as context for the question. PH-specific: GDPR has no registration requirement."
 
   - id: PH-DPA-ORG-003
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Notify the NPC and affected data subjects of qualifying breaches within 72 hours
     category: breach
     detectability: organizational
@@ -541,7 +544,8 @@ obligations:
     notes: "Differs from GDPR: PH requires notifying data subjects within the same 72 hours when notification is required (IRR 38(a)), not only the authority."
 
   - id: PH-DPA-ORG-004
-    status: draft
+    status: approved
+    review: "2026-12-06 maintainer plain-sense review; not reviewed by a lawyer or DPO"
     title: Conduct a privacy impact assessment
     category: organizational
     detectability: organizational
