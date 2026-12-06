@@ -31,7 +31,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from verify_citations import Verifier  # noqa: E402
-from common import REFERENCES, SKIP_DIRS, MAX_FILE_BYTES, MAX_LINE_CHARS, load_ref, snippet, write_json  # noqa: E402
+from common import REFERENCES, SKIP_DIRS, MAX_FILE_BYTES, MAX_LINE_CHARS, line_count, load_ref, snippet, write_json  # noqa: E402
 
 LEVELS = ("high", "medium", "low")
 CLASS_LABELS = {
@@ -81,16 +81,20 @@ def load_json(path: Path, required: bool = True) -> Doc:
         raise Problems([f"{path.name} is not valid JSON: {e}"])
 
 
-def line_count(repo: Path, rel: str, cache: dict[str, int | None]) -> int | None:
-    """Number of lines in repo/rel, or None if it is not a file inside repo."""
-    if rel not in cache:
-        path = (repo / rel).resolve()
-        try:
-            path.relative_to(repo.resolve())
-            cache[rel] = len(path.read_text(encoding="utf-8", errors="replace").splitlines()) if path.is_file() else None
-        except (ValueError, OSError):
-            cache[rel] = None
-    return cache[rel]
+def _is_int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _check_file_line(repo: Path, file_val: Any, line_val: Any, where: str,
+                     cache: dict[str, int | None], problems: list[str]) -> None:
+    if not isinstance(file_val, str) or not _is_int(line_val):
+        problems.append(f'{where}: needs "file" (string) and "line" (integer)')
+        return
+    n = line_count(repo, file_val, cache)
+    if n is None:
+        problems.append(f"{where}: file not found in repo: {file_val}")
+    elif not 1 <= line_val <= max(n, 1):
+        problems.append(f"{where}: line {line_val} out of range (file has {n} lines): {file_val}")
 
 
 def check_evidence(repo: Path, items: Any, where: str, cache: dict[str, int | None], problems: list[str]) -> None:
@@ -98,14 +102,10 @@ def check_evidence(repo: Path, items: Any, where: str, cache: dict[str, int | No
         problems.append(f"{where}: needs at least one evidence item with file and line")
         return
     for i, ev in enumerate(items):
-        if not isinstance(ev, dict) or not isinstance(ev.get("file"), str) or not isinstance(ev.get("line"), int):
-            problems.append(f"{where} evidence[{i}]: needs \"file\" (string) and \"line\" (integer)")
+        if not isinstance(ev, dict):
+            problems.append(f'{where} evidence[{i}]: needs "file" (string) and "line" (integer)')
             continue
-        n = line_count(repo, ev["file"], cache)
-        if n is None:
-            problems.append(f"{where} evidence[{i}]: file not found in repo: {ev['file']}")
-        elif not 1 <= ev["line"] <= max(n, 1):
-            problems.append(f"{where} evidence[{i}]: line {ev['line']} out of range (file has {n} lines): {ev['file']}")
+        _check_file_line(repo, ev.get("file"), ev.get("line"), f"{where} evidence[{i}]", cache, problems)
 
 
 def validate(repo: Path, findings: Doc, obligations: list[Doc]) -> None:
@@ -115,7 +115,7 @@ def validate(repo: Path, findings: Doc, obligations: list[Doc]) -> None:
                 if o["id"] in approved and o.get("detectability") != "organizational"}
     problems: list[str] = []
     cache: dict[str, int | None] = {}
-    seen: Counter[str] = Counter()
+    verdict_of: dict[str, str] = {}
 
     for key in ("findings", "no_gap_found", "not_applicable"):
         if not isinstance(findings.get(key, []), list):
@@ -141,7 +141,7 @@ def validate(repo: Path, findings: Doc, obligations: list[Doc]) -> None:
         if not f.get("summary"):
             problems.append(f"{where}: summary is required")
         check_evidence(repo, f.get("evidence"), where, cache, problems)
-        seen[ob] += 1
+        verdict_of.setdefault(ob, "findings")
 
     for key in ("no_gap_found", "not_applicable"):
         for i, item in enumerate(findings.get(key, [])):
@@ -150,18 +150,75 @@ def validate(repo: Path, findings: Doc, obligations: list[Doc]) -> None:
             if ob not in by_id:
                 problems.append(f"{key}[{i}]: unknown obligation {ob!r}")
                 continue
+            if ob not in approved:
+                problems.append(f"{where}: obligation is not approved")
+            if ob not in code_obs and ob in approved:
+                problems.append(f"{where}: organizational obligations go in questions, not {key}")
             if not item.get("reason"):
                 problems.append(f"{where}: reason is required")
             if key == "no_gap_found":
                 check_evidence(repo, item.get("evidence"), where, cache, problems)
-            if seen[ob] and key == "not_applicable":
-                problems.append(f"{where}: also listed under findings")
-            seen[ob] += 1
+            if ob in verdict_of:
+                prev = verdict_of[ob]
+                if prev == key:
+                    problems.append(f"{where}: duplicate entry in {key}")
+                else:
+                    problems.append(f"{where}: also listed under {prev}")
+            else:
+                verdict_of[ob] = key
 
-    missing = sorted(code_obs - set(seen))
+    missing = sorted(code_obs - set(verdict_of))
     if missing:
         problems.append("approved obligations not evaluated (add each to findings, no_gap_found "
                         "or not_applicable): " + ", ".join(missing))
+    if problems:
+        raise Problems(problems)
+
+
+def validate_review(repo: Path, review: Doc, valid_categories: set[str]) -> None:
+    if not review:
+        return
+    if not isinstance(review, dict):
+        raise Problems(["scanner_review.json must be a JSON object"])
+    problems: list[str] = []
+    for key in ("false_positives", "additions", "third_parties", "scope_notes", "notes"):
+        if key in review and not isinstance(review[key], list):
+            problems.append(f'scanner_review.json "{key}" must be a list')
+    if problems:
+        raise Problems(problems)
+
+    cache: dict[str, int | None] = {}
+    for i, fp in enumerate(review.get("false_positives", [])):
+        where = f"scanner_review.json false_positives[{i}]"
+        if not isinstance(fp, dict):
+            problems.append(f"{where}: must be an object")
+            continue
+        if not isinstance(fp.get("category"), str) or not fp["category"]:
+            problems.append(f"{where}: category is required")
+        if not isinstance(fp.get("file"), str) or not _is_int(fp.get("line")):
+            problems.append(f'{where}: needs "file" (string) and "line" (integer)')
+
+    for i, add in enumerate(review.get("additions", [])):
+        where = f"scanner_review.json additions[{i}]"
+        if not isinstance(add, dict):
+            problems.append(f"{where}: must be an object")
+            continue
+        cat = add.get("category")
+        if not isinstance(cat, str) or cat not in valid_categories:
+            problems.append(f"{where}: unknown category {cat!r}")
+        _check_file_line(repo, add.get("file"), add.get("line"), where, cache, problems)
+
+    for i, tp in enumerate(review.get("third_parties", [])):
+        where = f"scanner_review.json third_parties[{i}]"
+        if not isinstance(tp, dict):
+            problems.append(f"{where}: must be an object")
+            continue
+        name = tp.get("name")
+        if not isinstance(name, str) or not name.strip():
+            problems.append(f"{where}: name is required")
+        if tp.get("file") is not None or tp.get("line") is not None:
+            _check_file_line(repo, tp.get("file"), tp.get("line"), where, cache, problems)
+
     if problems:
         raise Problems(problems)
 
@@ -197,7 +254,9 @@ def build_report(repo: Path, out_dir: Path, jurisdiction: str, findings_path: Pa
     findings = load_json(findings_path)
     obligations = load_ref(f"{jurisdiction}/obligations.yaml")["obligations"]
     classification = load_ref(f"{jurisdiction}/classification.yaml")
+    valid_categories = {c["id"] for c in load_ref("common/data-categories.yaml")["categories"]}
     validate(repo, findings, obligations)
+    validate_review(repo, review, valid_categories)
 
     by_id = {o["id"]: o for o in obligations}
     rank = {lvl: i for i, lvl in enumerate(LEVELS)}
@@ -267,6 +326,7 @@ def build_report(repo: Path, out_dir: Path, jurisdiction: str, findings_path: Pa
     check.json_doc({k: report[k] for k in ("findings", "no_gap_found", "not_applicable",
                                           "questions_for_your_organization", "verification")}, "report")
     check.json_doc(report["summary"]["scope_notes"], "scope_notes")
+    check.json_doc(report["inventory"]["third_parties_from_review"], "third_parties_from_review")
     if check.problems:
         raise Problems(check.problems)
     return report

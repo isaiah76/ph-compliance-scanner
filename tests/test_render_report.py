@@ -108,6 +108,74 @@ class RenderTests(unittest.TestCase):
             md = render_md(build_report(Path(d), out, "ph", out / "findings.json"))
         self.assertIn("This is not a statement that the code meets them.", md)
 
+    def test_rejects_contradictory_duplicate_and_org_verdicts(self):
+        doc = findings(
+            no_gap_found=[
+                {"obligation": "PH-DPA-NOTICE-001", "reason": "x", "evidence": [{"file": "app/signup.html", "line": 1}]},
+                {"obligation": "PH-DPA-SEC-001", "reason": "x", "evidence": [{"file": "app/signup.html", "line": 1}]},
+                {"obligation": "PH-DPA-SEC-001", "reason": "dup", "evidence": [{"file": "app/signup.html", "line": 1}]},
+                {"obligation": "PH-DPA-ORG-001", "reason": "org", "evidence": [{"file": "app/signup.html", "line": 1}]},
+            ],
+            not_applicable=[
+                {"obligation": o, "reason": "test"} for o in CODE_OBS if o != "PH-DPA-NOTICE-001"
+            ] + [
+                {"obligation": "PH-DPA-SEC-002", "reason": "dup_na"},
+                {"obligation": "PH-DPA-ORG-002", "reason": "org_na"},
+            ],
+        )
+        with make_repo(FILES) as d:
+            out = self.run_build(d, doc)
+            with self.assertRaises(Problems) as ctx:
+                build_report(Path(d), out, "ph", out / "findings.json")
+        text = "\n".join(ctx.exception.problems)
+        self.assertIn("no_gap_found[0] (PH-DPA-NOTICE-001): also listed under findings", text)
+        self.assertIn("no_gap_found[2] (PH-DPA-SEC-001): duplicate entry in no_gap_found", text)
+        self.assertIn("no_gap_found[3] (PH-DPA-ORG-001): organizational obligations go in questions, not no_gap_found", text)
+        self.assertIn("not_applicable[", text)
+        self.assertIn("(PH-DPA-SEC-001): also listed under no_gap_found", text)
+        self.assertIn("(PH-DPA-SEC-002): duplicate entry in not_applicable", text)
+        self.assertIn("(PH-DPA-ORG-002): organizational obligations go in questions, not not_applicable", text)
+
+    def test_rejects_boolean_evidence_line(self):
+        doc = findings()
+        doc["findings"][0]["evidence"][0]["line"] = True
+        with make_repo(FILES) as d:
+            out = self.run_build(d, doc)
+            with self.assertRaises(Problems) as ctx:
+                build_report(Path(d), out, "ph", out / "findings.json")
+        self.assertIn('needs "file" (string) and "line" (integer)', ctx.exception.problems[0])
+
+    def test_rejects_invalid_scanner_review(self):
+        with make_repo(FILES) as d:
+            out = self.run_build(d, findings())
+            (out / "scanner_review.json").write_text(json.dumps({
+                "additions": [
+                    {"category": "nope", "file": "app/signup.html", "line": 99},
+                ],
+                "third_parties": [
+                    {"name": "", "file": "missing.js", "line": 1},
+                ],
+            }))
+            with self.assertRaises(Problems) as ctx:
+                build_report(Path(d), out, "ph", out / "findings.json")
+        text = "\n".join(ctx.exception.problems)
+        self.assertIn("scanner_review.json additions[0]: unknown category 'nope'", text)
+        self.assertIn("scanner_review.json additions[0]: line 99 out of range", text)
+        self.assertIn("scanner_review.json third_parties[0]: name is required", text)
+        self.assertIn("scanner_review.json third_parties[0]: file not found in repo: missing.js", text)
+
+    def test_rejects_banned_wording_in_review_third_parties(self):
+        with make_repo(FILES) as d:
+            out = self.run_build(d, findings())
+            (out / "scanner_review.json").write_text(json.dumps({
+                "third_parties": [
+                    {"name": "Acme", "purpose": "compliance tracking", "region": "US"},
+                ],
+            }))
+            with self.assertRaises(Problems) as ctx:
+                build_report(Path(d), out, "ph", out / "findings.json")
+        self.assertIn('banned wording "compliance"', ctx.exception.problems[0])
+
 
 if __name__ == "__main__":
     unittest.main()
