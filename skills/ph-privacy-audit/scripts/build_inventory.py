@@ -155,8 +155,8 @@ def build(repo: str | Path, jurisdiction: str = "ph") -> tuple[dict[str, Any], d
         if Path(rel).suffix.lower() not in DOC_EXTS:
             consent_files[rel] = lines
             consent_scanner.scan_lines(rel, lines, consent_out)
-    pd = {"tool": "find_personal_data", "files_scanned": files_scanned,
-          "findings": pd_findings, "signals": pd_signals}
+    pd: dict[str, Any] = {"tool": "find_personal_data", "files_scanned": files_scanned,
+                          "findings": pd_findings, "signals": pd_signals}
     sdks = detector.result(files_scanned)
     consent = consent_scanner.finalize(consent_files, detector.hits, consent_out)
     classification = load_ref(f"{jurisdiction}/classification.yaml")
@@ -173,9 +173,9 @@ def build(repo: str | Path, jurisdiction: str = "ph") -> tuple[dict[str, Any], d
             "files_scanned": pd["files_scanned"],
             "network_calls": 0,
         },
-        "data_categories": categories_view(pd["findings"], classification),
-        "signals": signals_view(pd["signals"]),
-        "outbound_hosts": hosts_view(pd["signals"], catalog),
+        "data_categories": categories_view(pd_findings, classification),
+        "signals": signals_view(pd_signals),
+        "outbound_hosts": hosts_view(pd_signals, catalog),
         "sdks": [{k: v for k, v in s.items() if k != "evidence"} | {
             "evidence": s["evidence"][:10]} for s in sdks["sdks"]],
         "consent": consent["summary"],
