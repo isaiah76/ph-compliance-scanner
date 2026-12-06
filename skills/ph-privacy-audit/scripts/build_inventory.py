@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from datetime import datetime, timezone
@@ -64,9 +65,22 @@ def git_commit(repo: str | Path) -> tuple[str | None, str | None]:
 
 def plugin_version() -> str | None:
     try:
-        return str(json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"])
-    except (OSError, ValueError, KeyError):
-        return None
+        text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        if text.startswith("---\n"):
+            end = text.find("\n---", 4)
+            if end != -1:
+                frontmatter = text[4:end]
+                m = re.search(r"(?m)^metadata:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+version:\s*[\"']?([^\"'\s#]+)", frontmatter)
+                if m:
+                    return m.group(1)
+    except OSError:
+        pass
+    for base in (ROOT, *ROOT.parents[:2]):
+        try:
+            return str(json.loads((base / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"])
+        except (OSError, ValueError, KeyError):
+            continue
+    return None
 
 
 def categories_view(findings: list[dict[str, Any]], classification: dict[str, Any]) -> list[dict[str, Any]]:

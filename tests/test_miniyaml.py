@@ -66,7 +66,9 @@ ver: 1.0
                 load(text)
 
     def test_project_data_files_parse(self):
-        for path in sorted(ROOT.glob("references/**/*.yaml")):
+        paths = sorted((ROOT / "references").resolve().rglob("*.yaml"))
+        self.assertTrue(paths)
+        for path in paths:
             with self.subTest(path=path.name):
                 self.assertIsNotNone(load_file(path))
 

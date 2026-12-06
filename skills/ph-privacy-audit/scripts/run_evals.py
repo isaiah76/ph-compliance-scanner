@@ -36,8 +36,9 @@ from build_inventory import build  # noqa: E402
 from common import ROOT  # noqa: E402
 from verify_citations import Verifier  # noqa: E402
 
-FIXTURES = ROOT / "evals" / "fixtures"
-EXPECTED = ROOT / "evals" / "expected"
+REPO_ROOT = next((p for p in Path(__file__).resolve().parents if (p / "evals").is_dir()), ROOT)
+FIXTURES = REPO_ROOT / "evals" / "fixtures"
+EXPECTED = REPO_ROOT / "evals" / "expected"
 LEVEL = {"low": 1, "medium": 2, "high": 3}
 LINE_TOLERANCE = 3  # report evidence may point a few lines away from the key location
 

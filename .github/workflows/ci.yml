@@ -38,4 +38,4 @@ jobs:
           python-version: "3.13"
       - run: pip install mypy
       - name: mypy strict
-        run: mypy --strict --python-version 3.10 scripts
+        run: mypy --strict --python-version 3.10 skills/ph-privacy-audit/scripts
