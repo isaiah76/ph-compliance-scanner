@@ -28,7 +28,7 @@ REPO ──► 1. build_inventory.py ──► inventory.json, personal_data.jso
          6. ph-notice-drafter ───► privacy-notice.md        (only on request)
 ```
 
-`skills/ph-privacy-audit/SKILL.md` runs these steps in order. All files go to `REPO/ph-compliance-report/`.
+`skills/ph-privacy-audit/SKILL.md` runs these steps in order using a temporary scratch directory (`OUT`) by default, then presents the rendered report (and optional privacy notice) directly in the chat. Files are written to `REPO/ph-compliance-report/` only when the user asks to save them.
 
 ### 1. Deterministic scan
 

@@ -14,7 +14,7 @@ for fx in "$@"; do
   cp -r "$REPO/evals/fixtures/$fx/." "$work/"
   (cd "$work" && git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.invalid commit -qm init)
   start=$(date +%s)
-  (cd "$work" && claude -p "Run a Philippine data privacy audit of this repository with the ph-privacy-audit skill." \
+  (cd "$work" && claude -p "Run a Philippine data privacy audit of this repository with the ph-privacy-audit skill and save the report files to ph-compliance-report/." \
     --plugin-dir "$REPO" --permission-mode acceptEdits \
     --allowedTools "Bash(python3 *)" "Read" "Grep" "Glob" "Write" "Edit" "Agent" "Skill" \
     --output-format stream-json --verbose > "$OUT/logs/$fx.jsonl" 2> "$OUT/logs/$fx.err")

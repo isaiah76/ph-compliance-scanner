@@ -28,13 +28,13 @@ Produce a technical gap analysis of the scanned code against data privacy obliga
 - `SCRIPTS` = `SKILL_DIR/scripts`, `REFS` = `SKILL_DIR/references`, `AGENTS` = `SKILL_DIR/agents`.
 - `REPO` = the path the user gave, else the current working directory. Use absolute paths.
 - `J` = the jurisdiction the user asked for, else `ph`. It must have `REFS/J/obligations.yaml`.
-- `OUT` = `REPO/ph-compliance-report`.
+- `OUT` = a temporary scratch directory outside `REPO` (e.g. `/tmp/ph-privacy-audit-<repo-name>`) by default so the repository stays clean. Only use `REPO/ph-compliance-report` (or a path the user names) if the user asks to save or export the report files.
 
 ## Workflow
 
 Run each script command exactly as shown, on its own: no `;`, `&&`, pipes or `echo`. That keeps it within the pre-approved `python3` rule.
 
-Tell the user in one line that the scan runs locally and that results go to `OUT`.
+Tell the user in one line that the audit is starting.
 
 ### 1. Deterministic scan
 
@@ -68,13 +68,11 @@ It also re-verifies every legal citation and checks agent-written text for banne
 
 Run the **ph-notice-drafter** subagent with the same paths. It writes `OUT/privacy-notice.md`.
 
-### 7. Reply to the user
+### 7. Present the report directly in chat
 
-- Paths of `report.md`, `report.json` and, if made, `privacy-notice.md`.
-- Count of possible gaps by severity and the titles of the high-severity ones.
-- One line: the report is a technical gap analysis, not legal advice; a DPO or lawyer should review it.
-
-Do not paste the whole report into the chat.
+- Read `OUT/report.md` (and `OUT/privacy-notice.md` if generated) and **present the rendered report directly in your reply**, keeping every `file:line` citation, verbatim legal quote, and disclaimer exactly as rendered (never rewrite or paraphrase legal quotes, and never introduce banned wording).
+- Highlight the **Questions for your organization** (and any `[[TO CONFIRM]]` placeholders if a privacy notice was drafted) and invite the user to reply directly in chat to answer them, refine the privacy notice, fix specific gaps in code, or export `report.md` / `report.json` / `privacy-notice.md` to disk.
+- If the user explicitly asked to save files, also list the paths written in `OUT`.
 
 ## Running the subagents
 
@@ -82,7 +80,7 @@ Do not paste the whole report into the chat.
 - **Other harnesses with subagents** (e.g. Codex, Cursor, Antigravity, OpenCode): delegate each step sequentially to a subagent with the instructions in `AGENTS/<name>.md` and the four paths (`REPO`, `OUT`, `SKILL_DIR`, `J`).
 - **Single-agent harnesses (or manual skill install):** do each step yourself in order by reading `AGENTS/<name>.md` and following its instructions, using the same paths.
 
-## Output files in `OUT`
+## Working files in `OUT` (scratch directory, or `REPO/ph-compliance-report` if saving was requested)
 
 | File | Written by |
 |---|---|

@@ -4,7 +4,7 @@ These are instructions for AI coding agents working in this repository. CLAUDE.m
 
 ## What this is
 
-An open AI agent skill (`ph-privacy-audit`) and multi-harness plugin (Claude Code, Antigravity, Cursor, Codex, Copilot, OpenCode). It scans a code repository for personal-data handling and maps what it finds to the Philippine Data Privacy Act (RA 10173), its IRR and NPC issuances. It writes a gap report (`report.md` and `report.json`) with `file:line` evidence and verbatim legal citations. It can also draft a privacy notice.
+An open AI agent skill (`ph-privacy-audit`) and multi-harness plugin (Claude Code, Antigravity, Cursor, Codex, Copilot, OpenCode). It scans a code repository for personal-data handling, maps what it finds to the Philippine Data Privacy Act (RA 10173), its IRR and NPC issuances, and presents a verified gap report with `file:line` evidence, verbatim legal citations, and follow-up questions directly in chat (or exports `report.md` and `report.json` on request). It can also draft a privacy notice.
 
 ## Layout
 
