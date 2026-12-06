@@ -1,6 +1,6 @@
 {
   "fixture": "fx-clean",
-  "summary": "Event reminder service collecting only email; full privacy notice linked at the form; CMP with reject and preferences gating PostHog (EU); unticked optional marketing box with consent log; view, export, correct, unsubscribe and delete endpoints; retention job. Expect no high-severity findings.",
+  "summary": "Event reminder service collecting only email; full privacy notice linked at the form; CMP with reject and preferences gating PostHog (EU); unticked optional marketing box with consent log; a manage-data page (view, export, correct, withdraw partner-email consent, delete) linked from every email, plus an unsubscribe link; access tokens stored only as SHA-256 hashes; retention job. Expect no high-severity findings.",
   "inventory": {
     "categories": {
       "email": [

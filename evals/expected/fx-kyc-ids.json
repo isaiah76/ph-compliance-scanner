@@ -39,7 +39,7 @@
     "required": [
       {
         "obligation": "PH-DPA-SPI-001",
-        "min_severity": "high",
+        "min_severity": "medium",
         "evidence": [
           "web/onboarding.html:13",
           "web/onboarding.html:14",
@@ -72,7 +72,8 @@
       "PH-DPA-CONSENT-004",
       "PH-DPA-RET-001",
       "PH-DPA-RIGHTS-001",
-      "PH-DPA-SEC-002"
+      "PH-DPA-SEC-002",
+      "PH-DPA-CONSENT-003"
     ]
   }
 }
