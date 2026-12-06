@@ -2,7 +2,7 @@
 
 A Claude Code plugin that scans a software project for personal data handling and maps it to Philippine data privacy law: the Data Privacy Act of 2012 (RA 10173), its Implementing Rules and Regulations, and National Privacy Commission (NPC) issuances.
 
-> **Status: pre-alpha.** The full pipeline runs, but the evaluation suite is not finished yet. Expect false positives.
+> **Status: alpha (v0.1.0).** The full pipeline runs and is tested against 9 fixture apps (see [evals](evals/RESULTS.md)). Expect some false positives, and review every finding.
 
 ## What it does
 
@@ -68,11 +68,11 @@ The obligation rules in `references/ph/obligations.yaml` were reviewed by the pr
 
 ## Contributing
 
-TODO.
+See [CONTRIBUTING.md](CONTRIBUTING.md). How it works: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Adding a jurisdiction
 
-TODO. All Philippine material lives under `references/ph/`; other jurisdictions will plug in alongside it.
+All Philippine material lives under `references/ph/`. Other jurisdictions plug in alongside it: see [docs/ADDING_A_JURISDICTION.md](docs/ADDING_A_JURISDICTION.md).
 
 ## License
 
