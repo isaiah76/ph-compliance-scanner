@@ -9,8 +9,10 @@ const app = express();
 app.use(express.json());
 app.use(express.static('public'));
 
+const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
+
 function bySubscriberToken(req, res, next) {
-  const sub = db.prepare('SELECT * FROM subscribers WHERE token = ?').get(req.query.token || '');
+  const sub = db.prepare('SELECT * FROM subscribers WHERE token_hash = ?').get(hashToken(req.query.token || ''));
   if (!sub) return res.status(404).json({ error: 'not found' });
   req.subscriber = sub;
   next();
@@ -20,8 +22,8 @@ app.post('/api/subscribe', async (req, res) => {
   const { email, marketingConsent } = req.body;
   const token = crypto.randomBytes(24).toString('hex');
   const info = db
-    .prepare('INSERT INTO subscribers (email, token, marketing_consent) VALUES (?, ?, ?)')
-    .run(email, token, marketingConsent === true ? 1 : 0);
+    .prepare('INSERT INTO subscribers (email, token_hash, marketing_consent) VALUES (?, ?, ?)')
+    .run(email, hashToken(token), marketingConsent === true ? 1 : 0);
   db.prepare('INSERT INTO consent_log (subscriber_id, purpose, granted, notice_version) VALUES (?, ?, ?, ?)')
     .run(info.lastInsertRowid, 'marketing', marketingConsent === true ? 1 : 0, NOTICE_VERSION);
   await sendConfirmation(email, token);
@@ -41,7 +43,10 @@ app.get('/api/me', bySubscriberToken, (req, res) => {
 });
 
 app.get('/api/me/export', bySubscriberToken, (req, res) => {
-  res.attachment('kanto-my-data.json').json(req.subscriber);
+  const { email, marketing_consent, confirmed, created_at } = req.subscriber;
+  const consents = db.prepare('SELECT purpose, granted, notice_version, consented_at FROM consent_log WHERE subscriber_id = ?')
+    .all(req.subscriber.id);
+  res.attachment('kanto-my-data.json').json({ email, marketing_consent, confirmed, created_at, consents });
 });
 
 app.patch('/api/me', bySubscriberToken, (req, res) => {

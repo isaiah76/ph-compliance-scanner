@@ -13,7 +13,9 @@ function sendConfirmation(email, token) {
     from: 'Kanto Events <hello@kanto.example.ph>',
     to: email,
     subject: 'Confirm your Kanto Events reminders',
-    text: `Confirm your subscription: ${link}\n\nManage or delete your data: https://kanto.example.ph/me?token=${token}`,
+    text: `Confirm your subscription: ${link}\n\n`
+      + `Manage your data, partner emails or delete your data: https://kanto.example.ph/me.html?token=${token}\n`
+      + `Unsubscribe: https://kanto.example.ph/unsubscribe?token=${token}`,
   });
 }
 
