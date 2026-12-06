@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Requires Python 3.9+ (standard library only). Runs locally; makes no network calls.
 metadata:
   author: isaiah76
-  version: "0.2.0"
+  version: "0.2.1"
 allowed-tools: Read Grep Glob Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*)
 ---
 

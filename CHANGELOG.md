@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 (2026-12-06)
+
+Concise, plain-English audit reports grouped directly by severity, with Limitations and disclaimer removed from generated reports.
+
+### Report output and readability
+
+- Redesigned `report.md` in `render_report.py` to jump straight into `High priority`, `Medium priority`, and `Low priority` numbered findings with a plain-English summary, `- **Fix:**`, and `- **Law:**` (one verbatim legal quote with readable law labels), followed by `Checks with no issues found` and `Questions for your team`.
+- Removed the metadata header table, skipped-directory list, data inventory / third-party / outbound hosts tables, raw code snippets and `grep` search logs, `not_applicable` rows, and `Limitations and disclaimer` from generated reports (full structured inventory and validated `file:line` evidence remain in `report.json`).
+- Updated `ph-privacy-checker` and `ph-verifier` prompts to write concise, everyday language free of internal scanner filenames and regex/grep syntax, and updated `SKILL.md`, `docs/sample-report.md`, `README.md`, `docs/ARCHITECTURE.md`, and `AGENTS.md`.
+- Expanded renderer unit tests to 66 passing tests covering direct severity grouping, absence of report disclaimers/limitations, and `verify_citations.py` validation on rendered Markdown.
+
 ## 0.2.0 (2026-12-06)
 
 Multi-harness packaging, chat-first audit output, scanner and validation fixes, and full eval coverage.
