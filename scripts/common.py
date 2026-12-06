@@ -102,6 +102,54 @@ def is_comment(rel: str, line: str) -> bool:
     return False
 
 
+def iter_code_lines(rel: str, lines: list[str]) -> Iterator[tuple[int, str]]:
+    """Yield (1-based line_no, line) skipping blank lines, long lines, and comments."""
+    ext = Path(rel).suffix.lower()
+    in_block: str | None = None
+    for no, line in enumerate(lines, 1):
+        if in_block is not None:
+            if in_block in line:
+                after = line.split(in_block, 1)[1]
+                in_block = None
+                if after.strip() and len(line) <= MAX_LINE_CHARS and not is_comment(rel, after):
+                    yield no, after
+            continue
+        s = line.lstrip()
+        if not s or len(line) > MAX_LINE_CHARS:
+            continue
+        if ext in SLASH_COMMENT and s.startswith("/*"):
+            if "*/" in s[2:]:
+                after = s[2:].split("*/", 1)[1]
+                if after.strip() and not is_comment(rel, after):
+                    yield no, after
+            else:
+                in_block = "*/"
+            continue
+        if ext in MARKUP_COMMENT and s.startswith("<!--"):
+            if "-->" in s[4:]:
+                after = s[4:].split("-->", 1)[1]
+                if after.strip() and not is_comment(rel, after):
+                    yield no, after
+            else:
+                in_block = "-->"
+            continue
+        if is_comment(rel, line):
+            continue
+        yield no, line
+
+
+def line_count(repo: Path, rel: str, cache: dict[str, int | None]) -> int | None:
+    """Number of lines in repo/rel, or None if it is not a file inside repo."""
+    if rel not in cache:
+        path = (repo / rel).resolve()
+        try:
+            path.relative_to(repo.resolve())
+            cache[rel] = len(path.read_text(encoding="utf-8", errors="replace").splitlines()) if path.is_file() else None
+        except (ValueError, OSError):
+            cache[rel] = None
+    return cache[rel]
+
+
 _CAMEL1 = re.compile(r"([a-z0-9])([A-Z])")
 _CAMEL2 = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _SEP = re.compile(r"[^A-Za-z0-9]+")

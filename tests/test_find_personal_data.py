@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from common import mask_digits, names_in, normalize, snippet, walk  # noqa: E402
+from common import iter_code_lines, mask_digits, names_in, normalize, snippet, walk  # noqa: E402
 from find_personal_data import Scanner  # noqa: E402
 
 
@@ -44,6 +44,26 @@ class CommonTests(unittest.TestCase):
         with make_repo({"src/a.py": "x", "node_modules/m/i.js": "x", ".env": "S=1",
                         "app.min.js": "x", "package-lock.json": "{}", "img.png": "x"}) as d:
             self.assertEqual([r for r, _ in walk(d)], ["src/a.py"])
+
+    def test_iter_code_lines_block_comments(self):
+        js = [
+            "/* start comment",
+            "const email = 'ignored@example.com';",
+            "end comment */ const phone = '09171234567';",
+            "const re = /*.js/;",
+            "const url = 'https://example.com/*';",
+        ]
+        self.assertEqual(
+            list(iter_code_lines("a.js", js)),
+            [(3, " const phone = '09171234567';"), (4, "const re = /*.js/;"), (5, "const url = 'https://example.com/*';")],
+        )
+        html = [
+            "<!-- old form",
+            '<input name="email">',
+            "-->",
+            '<input name="fullName">',
+        ]
+        self.assertEqual(list(iter_code_lines("a.html", html)), [(4, '<input name="fullName">')])
 
 
 class ScannerTests(unittest.TestCase):
