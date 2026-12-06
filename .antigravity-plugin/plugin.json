@@ -1,6 +1,6 @@
 {
   "name": "ph-compliance-scanner-skill",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Codebase scanner and AI agent skill that maps personal data handling to Philippine Data Privacy Act (RA 10173) obligations and reports possible gaps with code and legal citations.",
   "author": { "name": "isaiah76" },
   "homepage": "https://github.com/isaiah76/ph-compliance-scanner",

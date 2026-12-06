@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.0 (2026-12-06)
+
+Multi-harness packaging, chat-first audit output, scanner and validation fixes, and full eval coverage.
+
+### Multi-harness support and packaging
+
+- Self-contained `skills/ph-privacy-audit/` directory with zero symlinks anywhere in the repository (`npx skills add isaiah76/ph-compliance-scanner`, plain `cp -r`, standalone CLI).
+- Native manifests for Antigravity (`.antigravity-plugin/plugin.json`) and Cursor (`.cursor-plugin/plugin.json`), explicit `agents` paths in `.claude-plugin/plugin.json`, and bundled `icon.jpg` across manifests.
+- Harness-agnostic `SKILL.md` and subagent prompts supporting Claude Code, Antigravity, OpenAI Codex, Cursor, GitHub Copilot, and OpenCode.
+- Standalone `tool_version` resolution from `SKILL.md` `metadata.version` (fallback to `.claude-plugin/plugin.json`).
+
+### Chat-first audit workflow
+
+- Audit reports and follow-up organizational questions are presented directly in chat by default using a temporary scratch directory, keeping the scanned repository clean unless the user asks to save report files.
+
+### Scanners and validation
+
+- Single-pass repository walk and file read in `build_inventory.py`, with non-mutating `Detector.result()`.
+- Multi-line block-comment skipping (`/* ... */`, `<!-- ... -->`) via `iter_code_lines()` across all scanners, including skipping commented-out SDKs in `detect_sdks.py`.
+- Hardened `render_report.py`: rejects contradictory or duplicate obligation verdicts, organizational/unapproved obligations in any verdict list, boolean evidence lines, invalid `scanner_review.json` categories/`file:line`, and banned wording in reviewed third-party fields.
+- Added `--repo` support to `verify_citations.py` to validate evidence comments and obligation IDs in Markdown privacy notices.
+
+### Evals and tests
+
+- Recorded graded full-pipeline runs for all 9 fixtures (24/24 recall, 100% citation/evidence/wording pass rate), corrected eval answer keys, and tightened `fx-clean`.
+- Expanded unit test suite to 65 tests; verified on Python 3.9, Python 3.13, and `mypy --strict`.
+
 ## 0.1.0 (2026-12-06)
 
 First public release.
