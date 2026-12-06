@@ -90,6 +90,37 @@ class WordingTests(unittest.TestCase):
         self.assertIn('"violates"', problems[0])
         self.assertIn('"compliance"', problems[1])
 
+    def test_markdown_evidence_comments(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            repo = root / "repo"
+            (repo / "web").mkdir(parents=True)
+            (repo / "web/signup.html").write_text("<form>\n  <input name='email'>\n  <input name='phone'>\n</form>\n")
+
+            good_md = root / "good.md"
+            good_md.write_text(
+                "We collect your email and phone.\n"
+                "<!-- evidence: web/signup.html:2, web/signup.html:2-3; obligation: PH-DPA-NOTICE-002 -->\n"
+                "Contact our DPO.\n"
+                "<!-- evidence: not in code; obligation: PH-DPA-ORG-001 -->\n"
+            )
+            self.assertEqual(verify("ph", [good_md], repo=repo).problems, [])
+
+            bad_md = root / "bad.md"
+            bad_md.write_text(
+                "<!-- evidence: web/signup.html:99; obligation: PH-DPA-NOPE -->\n"
+                "<!-- evidence: missing.js:1 -->\n"
+                "<!-- evidence: ../secret.txt:1 -->\n"
+                "<!-- evidence: malformed_token -->\n"
+            )
+            problems = verify("ph", [bad_md], repo=repo).problems
+        text = "\n".join(problems)
+        self.assertIn("unknown or unapproved obligation 'PH-DPA-NOPE'", text)
+        self.assertIn("evidence line web/signup.html:99 out of range", text)
+        self.assertIn("evidence file not found in repo: missing.js", text)
+        self.assertIn("evidence file not found in repo: ../secret.txt", text)
+        self.assertIn("invalid evidence location 'malformed_token'", text)
+
 
 if __name__ == "__main__":
     unittest.main()

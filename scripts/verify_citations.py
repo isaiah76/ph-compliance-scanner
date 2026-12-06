@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Verify legal citations and banned wording.
 
-Usage: verify_citations.py [--jurisdiction ph] [FILE ...]
+Usage: verify_citations.py [--jurisdiction ph] [--repo REPO] [FILE ...]
 
 Always checks every citation in references/<J>/obligations.yaml and
 classification.yaml. Each FILE adds checks:
   *.json  every {instrument, section, anchor, quote} object is verified the
           same way, and text written by agents is checked for banned wording
-  *.md    banned wording outside code, HTML comments and quoted legal text
+  *.md    banned wording outside code, HTML comments and quoted legal text;
+          <!-- evidence: ...; obligation: ... --> comments are checked for
+          valid approved obligation IDs and (with --repo) valid file:line refs
 
 A citation passes when its anchor file and anchor exist, the section number
 matches the anchor, each instrument always points to the same file, and the
@@ -26,7 +28,7 @@ from typing import Any, Iterator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import REFERENCES, load_ref  # noqa: E402
+from common import REFERENCES, line_count, load_ref  # noqa: E402
 
 BANNED = re.compile(
     r"\b(non-?compliant|noncompliant|compliant|in compliance|violat(?:e|es|ed|ing|ion|ions)"
@@ -39,6 +41,9 @@ NOT_AUTHORED = {"quote", "snippet", "match", "file", "anchor", "query", "host", 
 ANCHOR_ID = re.compile(r'<a id="([^"]+)"></a>')
 SEC_NUM = re.compile(r"^(\d+)")
 ANCHOR_NUM = re.compile(r"-sec-(\d+)$")
+EVIDENCE_COMMENT = re.compile(r"<!--\s*evidence\s*:(.*?)-->", re.I | re.S)
+EVIDENCE_LOC = re.compile(r"^(.+?):(\d+)(?:-(\d+))?$")
+NO_CODE_EVIDENCE = {"not in code", "none", "n/a"}
 
 
 def norm(text: str) -> str:
@@ -68,11 +73,21 @@ class Sections:
 
 
 class Verifier:
-    def __init__(self, jurisdiction: str):
+    def __init__(self, jurisdiction: str, repo: Path | None = None):
+        self.jurisdiction = jurisdiction
+        self.repo = repo
         self.sections = Sections(jurisdiction)
         self.instrument_files: dict[str, str] = {}
         self.problems: list[str] = []
         self.checked = 0
+        self._line_cache: dict[str, int | None] = {}
+        self._approved_obs: set[str] | None = None
+
+    def approved_obligations(self) -> set[str]:
+        if self._approved_obs is None:
+            obs = load_ref(f"{self.jurisdiction}/obligations.yaml")["obligations"]
+            self._approved_obs = {o["id"] for o in obs if o.get("status") == "approved"}
+        return self._approved_obs
 
     def citation(self, c: dict[str, Any], where: str) -> None:
         self.checked += 1
@@ -131,12 +146,47 @@ class Verifier:
             if key not in NOT_AUTHORED:
                 self.wording(text, where)
 
+    def _check_evidence_comments(self, text: str, name: str) -> None:
+        for m in EVIDENCE_COMMENT.finditer(text):
+            lineno = text[:m.start()].count("\n") + 1
+            where = f"{name} line {lineno}"
+            body = m.group(1).strip()
+            parts = re.split(r";\s*obligations?\s*:", body, maxsplit=1, flags=re.I)
+            ev_part = parts[0].strip()
+            if len(parts) == 2:
+                obs = [o.strip() for o in parts[1].split(",") if o.strip()]
+                if not obs:
+                    self.problems.append(f"{where}: empty obligation list in evidence comment")
+                else:
+                    approved = self.approved_obligations()
+                    for oid in obs:
+                        if oid not in approved:
+                            self.problems.append(f"{where}: unknown or unapproved obligation {oid!r}")
+            if self.repo is not None and ev_part and ev_part.lower() not in NO_CODE_EVIDENCE:
+                for raw in ev_part.split(","):
+                    tok = raw.strip()
+                    if not tok or tok.lower() in NO_CODE_EVIDENCE:
+                        continue
+                    lm = EVIDENCE_LOC.match(tok)
+                    if not lm:
+                        self.problems.append(f"{where}: invalid evidence location {tok!r} (expected file:line)")
+                        continue
+                    rel = lm.group(1).strip()
+                    start = int(lm.group(2))
+                    end = int(lm.group(3)) if lm.group(3) else start
+                    n = line_count(self.repo, rel, self._line_cache)
+                    if n is None:
+                        self.problems.append(f"{where}: evidence file not found in repo: {rel}")
+                    elif start < 1 or end < start or end > max(n, 1):
+                        self.problems.append(f"{where}: evidence line {tok} out of range (file has {n} lines)")
+
     def md_file(self, path: Path) -> None:
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as e:
             self.problems.append(f"{path.name}: {e}")
             return
+        self._check_evidence_comments(text, path.name)
         text = re.sub(r"```.*?```", "", text, flags=re.S)
         text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
         for no, line in enumerate(text.splitlines(), 1):
@@ -167,8 +217,8 @@ def strings(node: Any, where: str, key: str = "") -> Iterator[tuple[str, str, st
             yield from strings(v, f"{where}[{i}]", key)
 
 
-def verify(jurisdiction: str, files: list[Path]) -> Verifier:
-    v = Verifier(jurisdiction)
+def verify(jurisdiction: str, files: list[Path], repo: Path | None = None) -> Verifier:
+    v = Verifier(jurisdiction, repo=repo)
     v.references(jurisdiction)
     for path in files:
         if path.suffix == ".json":
@@ -184,10 +234,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("files", nargs="*", type=Path)
     ap.add_argument("--jurisdiction", default="ph")
+    ap.add_argument("--repo", type=Path)
     args = ap.parse_args(argv)
     if not (REFERENCES / args.jurisdiction / "obligations.yaml").is_file():
         ap.error(f"no obligations for jurisdiction: {args.jurisdiction}")
-    v = verify(args.jurisdiction, args.files)
+    if args.repo is not None and not args.repo.is_dir():
+        ap.error(f"not a directory: {args.repo}")
+    v = verify(args.jurisdiction, args.files, repo=args.repo)
     if v.problems:
         print(f"{len(v.problems)} problems:", file=sys.stderr)
         for p in v.problems:

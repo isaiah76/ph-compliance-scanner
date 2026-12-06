@@ -43,6 +43,8 @@ We collect your email address and mobile number when you sign up.
 <!-- evidence: web/signup.html:12, web/signup.html:14; obligation: PH-DPA-NOTICE-002 -->
 ```
 
+For clauses not backed by code (such as organization identity or DPO contact), use `<!-- evidence: not in code; obligation: PH-DPA-NOTICE-002 -->` or omit `evidence:`.
+
 ## Output
 
 Write `OUT/privacy-notice.md`:
@@ -55,7 +57,7 @@ Write `OUT/privacy-notice.md`:
 Run this command on its own, and fix any banned wording it reports:
 
 ```bash
-python3 SKILL_DIR/scripts/verify_citations.py --jurisdiction J OUT/privacy-notice.md
+python3 SKILL_DIR/scripts/verify_citations.py --jurisdiction J --repo REPO OUT/privacy-notice.md
 ```
 
 ## Rules
