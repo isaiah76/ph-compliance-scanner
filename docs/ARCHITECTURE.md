@@ -107,7 +107,7 @@ The legal Markdown is produced by `tools/ingest_pdf.py`, a dev-only tool that us
 ## Packaging
 
 - `.claude-plugin/plugin.json` (with explicit `agents` paths into `skills/ph-privacy-audit/agents/`) and `marketplace.json` package the repo for Claude Code.
-- `.cursor-plugin/plugin.json` packages the repo for Cursor, and `gemini-extension.json` packages it for Gemini CLI.
+- `.antigravity-plugin/plugin.json` packages the repo for Antigravity, and `.cursor-plugin/plugin.json` packages it for Cursor.
 - `skills/ph-privacy-audit/` is self-contained (`SKILL.md`, `assets/`, `scripts/`, `references/`, `agents/`) with zero symlinks anywhere in the repository, so installers (`npx skills add`, `cp -r`, Windows clones) work out of the box.
 - Scripts locate skill data with `Path(__file__).resolve().parents[1]`, which works in both repo checkouts and copied skill directories.
 

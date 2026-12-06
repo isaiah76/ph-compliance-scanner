@@ -4,15 +4,15 @@ These are instructions for AI coding agents working in this repository. CLAUDE.m
 
 ## What this is
 
-An open AI agent skill (`ph-privacy-audit`) and multi-harness plugin (Claude Code, Cursor, Gemini CLI, Codex, Antigravity, Copilot, OpenCode). It scans a code repository for personal-data handling and maps what it finds to the Philippine Data Privacy Act (RA 10173), its IRR and NPC issuances. It writes a gap report (`report.md` and `report.json`) with `file:line` evidence and verbatim legal citations. It can also draft a privacy notice.
+An open AI agent skill (`ph-privacy-audit`) and multi-harness plugin (Claude Code, Antigravity, Cursor, Codex, Copilot, OpenCode). It scans a code repository for personal-data handling and maps what it finds to the Philippine Data Privacy Act (RA 10173), its IRR and NPC issuances. It writes a gap report (`report.md` and `report.json`) with `file:line` evidence and verbatim legal citations. It can also draft a privacy notice.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
+| `.antigravity-plugin/` | `plugin.json` (Antigravity plugin manifest). |
 | `.claude-plugin/` | `plugin.json` (with explicit `agents` paths) and `marketplace.json` (Claude Code plugin & marketplace). |
 | `.cursor-plugin/` | `plugin.json` (Cursor plugin manifest). |
-| `gemini-extension.json` | Gemini CLI extension manifest. |
 | `skills/ph-privacy-audit/` | Self-contained skill (`SKILL.md`, `assets/`, `scripts/`, `references/`, `agents/`). |
 | `skills/ph-privacy-audit/agents/` | Subagents: `ph-scanner`, `ph-privacy-checker`, `ph-verifier`, `ph-notice-drafter`. |
 | `skills/ph-privacy-audit/scripts/` | Deterministic pipeline: `build_inventory.py` (runs `find_personal_data.py`, `detect_sdks.py`, `detect_consent_flow.py`), `render_report.py`, `verify_citations.py`, `run_evals.py`. `common.py` and `miniyaml.py` are shared helpers. |

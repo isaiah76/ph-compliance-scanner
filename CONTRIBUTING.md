@@ -7,8 +7,8 @@ Thanks for helping. This project maps code to privacy law, so accuracy matters m
 You need Python 3.9 or newer. There is nothing to install: the scripts use the standard library only.
 
 ```sh
-git clone https://github.com/isaiah76/ph-compliance-scanner-skill.git
-cd ph-compliance-scanner-skill
+git clone https://github.com/isaiah76/ph-compliance-scanner.git
+cd ph-compliance-scanner
 python3 -m unittest                                           # tests, including the deterministic evals
 python3 skills/ph-privacy-audit/scripts/verify_citations.py   # every legal quote and banned wording
 ```
@@ -18,7 +18,7 @@ Optional: `mypy --strict --python-version 3.10 skills/ph-privacy-audit/scripts`.
 To try the whole skill in Claude Code, load this checkout as a plugin:
 
 ```sh
-claude --plugin-dir /path/to/ph-compliance-scanner-skill
+claude --plugin-dir /path/to/ph-compliance-scanner
 ```
 
 ## Ways to help
