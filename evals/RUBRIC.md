@@ -64,10 +64,10 @@ Extra categories that are not in the key are reported as precision, but they do 
 
 ## Full skill runs
 
-Run the skill on a scratch copy of each fixture. Collect the reports as `RUNS/<fixture>/report.json`, then run:
+Run the skill on a scratch copy of each fixture with `evals/run_e2e.sh [FIXTURE ...]`. It writes reports to `evals/runs/<fixture>/` (git-ignored). Then run:
 
 ```sh
-python3 scripts/run_evals.py --reports RUNS
+python3 scripts/run_evals.py --reports evals/runs
 ```
 
 The script grades each report as follows.
