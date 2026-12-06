@@ -15,10 +15,6 @@
   An AI agent skill that reviews your codebase for compliance with Philippine data privacy law. It finds where your code collects, stores, or shares personal data. It then checks each of those spots against the Data Privacy Act of 2012 (RA 10173), its Implementing Rules and Regulations, and National Privacy Commission issuances.
 </p>
 
-<p>
-  Works in Claude Code, Antigravity, OpenAI Codex, Cursor, GitHub Copilot and OpenCode, or on its own from the command line.
-</p>
-
 </div>
 
 ## Installation
@@ -58,13 +54,9 @@ python3 ph-compliance-scanner/skills/ph-privacy-audit/scripts/build_inventory.py
 
 ## Usage
 
-In the repository you want to audit, prompt your AI coding agent:
-
 ```text
 Run a Philippine data privacy audit of this repo.
 ```
-
-The inventory, possible gaps with `file:line` evidence and verbatim legal citations, and follow-up questions are presented **directly in the chat**, so you can answer organizational questions, draft or refine a privacy notice (`and draft a privacy notice`), or fix gaps interactively. Append `and save the report` if you also want `report.md`, `report.json`, and optional `privacy-notice.md` written to `ph-compliance-report/`.
 
 ## Sample Output
 
