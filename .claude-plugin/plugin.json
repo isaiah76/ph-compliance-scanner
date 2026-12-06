@@ -6,5 +6,11 @@
   "license": "Apache-2.0",
   "homepage": "https://github.com/isaiah76/ph-compliance-scanner-skill",
   "repository": "https://github.com/isaiah76/ph-compliance-scanner-skill",
-  "keywords": ["privacy", "philippines", "data-privacy-act", "ra-10173", "npc", "compliance", "gap-analysis"]
+  "keywords": ["privacy", "philippines", "data-privacy-act", "ra-10173", "npc", "compliance", "gap-analysis"],
+  "agents": [
+    "./skills/ph-privacy-audit/agents/ph-scanner.md",
+    "./skills/ph-privacy-audit/agents/ph-privacy-checker.md",
+    "./skills/ph-privacy-audit/agents/ph-verifier.md",
+    "./skills/ph-privacy-audit/agents/ph-notice-drafter.md"
+  ]
 }

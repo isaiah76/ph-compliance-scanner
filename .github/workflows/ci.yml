@@ -27,7 +27,7 @@ jobs:
       - name: Unit tests and deterministic evals
         run: python -m unittest -v
       - name: Legal citations and banned wording
-        run: python scripts/verify_citations.py
+        run: python skills/ph-privacy-audit/scripts/verify_citations.py
 
   typecheck:
     runs-on: ubuntu-latest

@@ -42,13 +42,19 @@ class SkillLayoutTests(unittest.TestCase):
                 p = Path(dirpath) / entry
                 self.assertFalse(p.is_symlink(), f"unexpected symlink inside skill: {p}")
 
-    def test_repo_root_symlinks_point_into_skill(self):
+    def test_no_root_symlinks_and_claude_agents_exist(self):
         for name in ("scripts", "references", "agents"):
-            link = ROOT / name
-            with self.subTest(name=name):
-                self.assertTrue(link.is_symlink())
-                self.assertFalse(os.path.isabs(os.readlink(link)))
-                self.assertEqual(link.resolve(), SKILL / name)
+            self.assertFalse((ROOT / name).exists(), f"unexpected root path: {name}")
+            self.assertFalse((ROOT / name).is_symlink(), f"unexpected root symlink: {name}")
+        claude = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        agents = claude.get("agents")
+        self.assertIsInstance(agents, list)
+        self.assertTrue(agents)
+        for rel in agents:
+            self.assertTrue(rel.startswith("./") and rel.endswith(".md"), rel)
+            target = ROOT / rel[2:]
+            self.assertTrue(target.is_file(), f"missing plugin agent: {rel}")
+            self.assertFalse(target.is_symlink(), f"agent must not be a symlink: {rel}")
 
     def test_plain_copy_runs_and_reports_version(self):
         """A plain copy of the skill folder (no -L needed) works and reports tool_version."""

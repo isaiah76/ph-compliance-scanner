@@ -1,8 +1,8 @@
 # Adding a jurisdiction
 
-The scanners, agents and renderer are jurisdiction-neutral. A jurisdiction is a folder of data under `references/<j>/`, selected with `--jurisdiction <j>` (default `ph`). This guide uses `sg` (Singapore) as the example.
+The scanners, agents and renderer are jurisdiction-neutral. A jurisdiction is a folder of data under `skills/ph-privacy-audit/references/<j>/`, selected with `--jurisdiction <j>` (default `ph`). This guide uses `sg` (Singapore) as the example.
 
-What a jurisdiction does **not** change: `references/common/` (data categories, code signals and the SDK catalog are shared), and the code in `scripts/` and `agents/`.
+What a jurisdiction does **not** change: `references/common/` (data categories, code signals and the SDK catalog are shared), and the code in `scripts/` and `agents/` under `skills/ph-privacy-audit/`.
 
 ## 1. Collect the sources
 
@@ -25,7 +25,7 @@ Each source becomes one Markdown file with an anchor before every section:
 - The anchor format is `<anchor prefix>-sec-<n>`. Citations use the leading number of `section` (for example `"20(1)(a)"`) to check that they point at the right anchor.
 - The text must be verbatim. Only page furniture (page numbers, running headers) may be dropped. Log everything you drop or move.
 
-`tools/ingest_pdf.py` does this for the Philippine PDFs. Its `DOCS` list, furniture patterns and output paths are PH-specific (it writes to `references/ph/`). For a new jurisdiction, add your documents and make the output folder a parameter. Keep its self-check, which asserts that no word was added, removed or changed. Note any text defects in `references/sg/PROOFREADING.md`, and avoid quoting near them.
+`tools/ingest_pdf.py` does this for the Philippine PDFs. Its `DOCS` list, furniture patterns and output paths are PH-specific (it writes to `skills/ph-privacy-audit/references/ph/`). For a new jurisdiction, add your documents and make the output folder a parameter. Keep its self-check, which asserts that no word was added, removed or changed. Note any text defects in `references/sg/PROOFREADING.md`, and avoid quoting near them.
 
 ## 3. Write `classification.yaml`
 
@@ -72,8 +72,8 @@ The drafter uses `skills/ph-privacy-audit/assets/privacy-notice-template.md`. Th
 ## 6. Check it
 
 ```sh
-python3 scripts/verify_citations.py --jurisdiction sg     # every quote, anchor and section
-python3 scripts/build_inventory.py evals/fixtures/fx-clean --out-dir /tmp/sg --jurisdiction sg
+python3 skills/ph-privacy-audit/scripts/verify_citations.py --jurisdiction sg     # every quote, anchor and section
+python3 skills/ph-privacy-audit/scripts/build_inventory.py evals/fixtures/fx-clean --out-dir /tmp/sg --jurisdiction sg
 python3 -m unittest
 ```
 

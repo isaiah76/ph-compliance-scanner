@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+SKILL = ROOT / "skills/ph-privacy-audit"
+sys.path.insert(0, str(SKILL / "scripts"))
 
 from miniyaml import YamlError, load, load_file  # noqa: E402
 
@@ -66,14 +67,14 @@ ver: 1.0
                 load(text)
 
     def test_project_data_files_parse(self):
-        paths = sorted((ROOT / "references").resolve().rglob("*.yaml"))
+        paths = sorted((SKILL / "references").rglob("*.yaml"))
         self.assertTrue(paths)
         for path in paths:
             with self.subTest(path=path.name):
                 self.assertIsNotNone(load_file(path))
 
     def test_obligations_shape(self):
-        doc = load_file(ROOT / "references/ph/obligations.yaml")
+        doc = load_file(SKILL / "references/ph/obligations.yaml")
         self.assertEqual(doc["jurisdiction"], "ph")
         obs = doc["obligations"]
         self.assertGreaterEqual(len(obs), 12)

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "skills/ph-privacy-audit/scripts"))
 
 from common import iter_code_lines, mask_digits, names_in, normalize, snippet, walk  # noqa: E402
 from find_personal_data import Scanner  # noqa: E402

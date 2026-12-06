@@ -2,7 +2,7 @@
 
 The evals check two layers:
 
-1. **Deterministic scanners** (`scripts/build_inventory.py`). These are fast and free, and they run in the unit tests.
+1. **Deterministic scanners** (`skills/ph-privacy-audit/scripts/build_inventory.py`). These are fast and free, and they run in the unit tests.
 2. **Full skill runs**, where agents read the code and write `report.json`. These are slow and paid, so they run by hand before a release.
 
 The answer keys are in `evals/expected/<fixture>.json`. They sit outside the fixture folders so agents never read them. Fixture code has no comments or text that hint at the planted gaps.
@@ -48,7 +48,7 @@ All names, keys and hosts are made up.
 ## Deterministic layer
 
 ```sh
-python3 scripts/run_evals.py
+python3 skills/ph-privacy-audit/scripts/run_evals.py
 ```
 
 A fixture **fails** if any of these is true:
@@ -67,7 +67,7 @@ Extra categories that are not in the key are reported as precision, but they do 
 Run the skill on a scratch copy of each fixture with `evals/run_e2e.sh [FIXTURE ...]`. It writes reports to `evals/runs/<fixture>/` (git-ignored). Then run:
 
 ```sh
-python3 scripts/run_evals.py --reports evals/runs
+python3 skills/ph-privacy-audit/scripts/run_evals.py --reports evals/runs
 ```
 
 The script grades each report as follows.

@@ -236,16 +236,16 @@ def convert(doc: Doc, raw_dir: Path) -> tuple[str, list[str]]:
 
 
 def main(root: Path) -> None:
-    raw_dir, ref_dir = root / "sources/raw", root / "references/ph"
+    raw_dir, ref_dir = root / "sources/raw", root / "skills/ph-privacy-audit/references/ph"
     report = ["# Ingestion log", ""]
     for doc in DOCS:
         md, log = convert(doc, raw_dir)
         dest = ref_dir / doc.out
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(md, encoding="utf-8")
-        report += [f"## {doc.slug} → references/ph/{doc.out}", ""] + [f"- {l}" for l in log] + [""]
+        report += [f"## {doc.slug} → skills/ph-privacy-audit/references/ph/{doc.out}", ""] + [f"- {l}" for l in log] + [""]
         print(f"{doc.slug}: {log[-1]}")
-    (root / "references/ph/INGESTION_LOG.md").write_text("\n".join(report), encoding="utf-8")
+    (ref_dir / "INGESTION_LOG.md").write_text("\n".join(report), encoding="utf-8")
 
 
 if __name__ == "__main__":

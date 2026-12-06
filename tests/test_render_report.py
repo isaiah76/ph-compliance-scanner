@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+SKILL = ROOT / "skills/ph-privacy-audit"
+sys.path.insert(0, str(SKILL / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from build_inventory import main as build_main  # noqa: E402
@@ -12,7 +13,7 @@ from miniyaml import load_file  # noqa: E402
 from render_report import Problems, build_report, main, render_md  # noqa: E402
 from test_find_personal_data import make_repo  # noqa: E402
 
-OBS = load_file(ROOT / "references/ph/obligations.yaml")["obligations"]
+OBS = load_file(SKILL / "references/ph/obligations.yaml")["obligations"]
 CODE_OBS = [o["id"] for o in OBS if o["status"] == "approved" and o["detectability"] != "organizational"]
 FILES = {"app/signup.html": '<form>\n  <input name="email" type="email">\n  <input name="mobileNumber">\n</form>\n'}
 

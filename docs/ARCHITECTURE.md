@@ -106,15 +106,14 @@ The legal Markdown is produced by `tools/ingest_pdf.py`, a dev-only tool that us
 
 ## Packaging
 
-- `.claude-plugin/plugin.json` and `marketplace.json` package the repo for Claude Code.
+- `.claude-plugin/plugin.json` (with explicit `agents` paths into `skills/ph-privacy-audit/agents/`) and `marketplace.json` package the repo for Claude Code.
 - `.cursor-plugin/plugin.json` packages the repo for Cursor, and `gemini-extension.json` packages it for Gemini CLI.
-- `skills/ph-privacy-audit/` is self-contained (`SKILL.md`, `assets/`, `scripts/`, `references/`, `agents/`), so installers (`npx skills add`, `cp -r`, Windows clones) work with no symlinks inside the skill folder.
-- Repo-root `scripts`, `references`, and `agents` are relative symlinks into `skills/ph-privacy-audit/` so repo-root paths and Claude Code root auto-discovery keep working.
+- `skills/ph-privacy-audit/` is self-contained (`SKILL.md`, `assets/`, `scripts/`, `references/`, `agents/`) with zero symlinks anywhere in the repository, so installers (`npx skills add`, `cp -r`, Windows clones) work out of the box.
 - Scripts locate skill data with `Path(__file__).resolve().parents[1]`, which works in both repo checkouts and copied skill directories.
 
 ## Evals
 
 - `evals/fixtures/` holds 9 small apps with planted gaps and one clean control. `evals/expected/` holds their answer keys, outside the fixtures so agents never see them.
-- `scripts/run_evals.py` scores the deterministic layer, and runs inside the unit tests. With `--reports` it grades full skill runs for recall, false positives, citations, evidence and wording.
+- `skills/ph-privacy-audit/scripts/run_evals.py` scores the deterministic layer, and runs inside the unit tests. With `--reports` it grades full skill runs for recall, false positives, citations, evidence and wording.
 - `evals/run_e2e.sh` runs the paid full pipeline.
 - See `evals/RUBRIC.md` and `evals/RESULTS.md`.

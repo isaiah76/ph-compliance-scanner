@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+SKILL = ROOT / "skills/ph-privacy-audit"
+sys.path.insert(0, str(SKILL / "scripts"))
 
 from miniyaml import load_file  # noqa: E402
 
@@ -26,7 +27,7 @@ def _regexes(node):
 class DataFileTests(unittest.TestCase):
     def test_all_regexes_compile(self):
         for name in ("data-categories.yaml", "code-signals.yaml", "sdk-catalog.yaml"):
-            path = ROOT / "references/common" / name
+            path = SKILL / "references/common" / name
             if not path.exists():
                 continue
             for pattern in _regexes(load_file(path)):
@@ -34,12 +35,12 @@ class DataFileTests(unittest.TestCase):
                     re.compile(pattern, re.I)
 
     def test_category_ids_unique(self):
-        ids = [c["id"] for c in load_file(ROOT / "references/common/data-categories.yaml")["categories"]]
+        ids = [c["id"] for c in load_file(SKILL / "references/common/data-categories.yaml")["categories"]]
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_ph_classification_covers_every_category(self):
-        cats = {c["id"] for c in load_file(ROOT / "references/common/data-categories.yaml")["categories"]}
-        doc = load_file(ROOT / "references/ph/classification.yaml")
+        cats = {c["id"] for c in load_file(SKILL / "references/common/data-categories.yaml")["categories"]}
+        doc = load_file(SKILL / "references/ph/classification.yaml")
         classified = [c["category"] for c in doc["classifications"]]
         self.assertEqual(len(classified), len(set(classified)))
         self.assertEqual(set(classified), cats)
@@ -52,8 +53,8 @@ class DataFileTests(unittest.TestCase):
                 self.assertIn(entry["status"], {"draft", "approved"})
 
     def test_sdk_catalog_shape(self):
-        cats = {c["id"] for c in load_file(ROOT / "references/common/data-categories.yaml")["categories"]}
-        sdks = load_file(ROOT / "references/common/sdk-catalog.yaml")["sdks"]
+        cats = {c["id"] for c in load_file(SKILL / "references/common/data-categories.yaml")["categories"]}
+        sdks = load_file(SKILL / "references/common/sdk-catalog.yaml")["sdks"]
         ids = [s["id"] for s in sdks]
         self.assertEqual(len(ids), len(set(ids)))
         purposes = {"analytics", "advertising", "attribution", "session_replay",
@@ -75,7 +76,7 @@ class DataFileTests(unittest.TestCase):
 
 class NoticeTemplateTests(unittest.TestCase):
     def test_template_covers_irr_items(self):
-        text = (ROOT / "skills/ph-privacy-audit/assets/privacy-notice-template.md").read_text()
+        text = (SKILL / "assets/privacy-notice-template.md").read_text()
         for item in "abcdefghi":
             self.assertIn(f"34(a)(2)({item})", text)
         self.assertIn("[[TO CONFIRM", text)

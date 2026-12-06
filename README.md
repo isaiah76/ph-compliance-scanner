@@ -112,7 +112,7 @@ The scan runs locally. It makes no network calls and sends no code or data anywh
 
 Output is a technical gap analysis of the provided code, not legal advice. Have a qualified person (a Data Protection Officer or lawyer) review it.
 
-The obligation rules in `references/ph/obligations.yaml` were reviewed by the project maintainer for plain-sense accuracy against the quoted legal text. A lawyer or DPO has not reviewed them.
+The obligation rules in `skills/ph-privacy-audit/references/ph/obligations.yaml` were reviewed by the project maintainer for plain-sense accuracy against the quoted legal text. A lawyer or DPO has not reviewed them.
 
 ## Contributing
 
@@ -120,7 +120,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). How it works: [docs/ARCHITECTURE.md](doc
 
 ## Adding a jurisdiction
 
-All Philippine material lives under `references/ph/`. Other jurisdictions plug in alongside it: see [docs/ADDING_A_JURISDICTION.md](docs/ADDING_A_JURISDICTION.md).
+All Philippine material lives under `skills/ph-privacy-audit/references/ph/`. Other jurisdictions plug in alongside it: see [docs/ADDING_A_JURISDICTION.md](docs/ADDING_A_JURISDICTION.md).
 
 ## License
 
