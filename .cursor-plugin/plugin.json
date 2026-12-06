@@ -1,0 +1,12 @@
+{
+  "name": "ph-compliance-scanner-skill",
+  "displayName": "PH Compliance Scanner",
+  "version": "0.1.0",
+  "description": "Local-only scanner that maps a codebase's personal data handling to Philippine Data Privacy Act (RA 10173) obligations and reports possible gaps with code and legal citations.",
+  "author": { "name": "isaiah76" },
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/isaiah76/ph-compliance-scanner-skill",
+  "repository": "https://github.com/isaiah76/ph-compliance-scanner-skill",
+  "keywords": ["privacy", "philippines", "data-privacy-act", "ra-10173", "npc", "gap-analysis"],
+  "skills": "./skills/"
+}

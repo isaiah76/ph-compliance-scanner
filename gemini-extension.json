@@ -1,0 +1,5 @@
+{
+  "name": "ph-compliance-scanner-skill",
+  "version": "0.1.0",
+  "description": "Local-only scanner that maps a codebase's personal data handling to Philippine Data Privacy Act (RA 10173) obligations and reports possible gaps with code and legal citations."
+}
