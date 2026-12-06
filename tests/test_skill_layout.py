@@ -78,11 +78,16 @@ class SkillLayoutTests(unittest.TestCase):
         self.assertTrue(ver)
         claude = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         cursor = json.loads((ROOT / ".cursor-plugin/plugin.json").read_text(encoding="utf-8"))
-        gemini = json.loads((ROOT / "gemini-extension.json").read_text(encoding="utf-8"))
+        agy = json.loads((ROOT / ".antigravity-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(claude["version"], ver)
         self.assertEqual(cursor["version"], ver)
-        self.assertEqual(gemini["version"], ver)
-        self.assertNotIn("contextFileName", gemini)
+        self.assertEqual(agy["version"], ver)
+        self.assertFalse((ROOT / "gemini-extension.json").exists())
+        for rel in (claude["icon"], cursor["logo"], agy["logo"]):
+            path_str = rel[2:] if rel.startswith("./") else rel
+            icon_path = ROOT / path_str
+            self.assertTrue(icon_path.is_file(), f"missing manifest icon: {rel}")
+            self.assertFalse(icon_path.is_symlink(), f"manifest icon must not be a symlink: {rel}")
 
 
 if __name__ == "__main__":
