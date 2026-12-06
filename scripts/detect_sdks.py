@@ -22,8 +22,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import (compile_any, compile_required, is_test_path, load_ref, read_lines, snippet,  # noqa: E402
-                    walk, write_json, MAX_LINE_CHARS)
+from common import (compile_any, compile_required, is_test_path, iter_code_lines,  # noqa: E402
+                    load_ref, read_lines, snippet, walk, write_json)
 
 NPM_SECTIONS = ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies")
 PY_NAME_RE = re.compile(r"""^\s*["']?([A-Za-z0-9][A-Za-z0-9._-]*)""")
@@ -128,9 +128,7 @@ class Detector:
 
     # ----------------------------------------------------------- source files
     def source(self, rel: str, lines: list[str]) -> None:
-        for no, line in enumerate(lines, 1):
-            if len(line) > MAX_LINE_CHARS:
-                continue
+        for no, line in iter_code_lines(rel, lines):
             seen = set()
             for sdk, rx in self.cat.hosts:
                 if sdk not in seen:
@@ -145,8 +143,7 @@ class Detector:
                         seen.add(sdk)
                         self.add(sdk, rel, no, "code", m.group(0)[:80], line)
 
-    def scan_file(self, rel: str, path: Path) -> None:
-        lines = read_lines(path)
+    def scan_lines(self, rel: str, lines: list[str]) -> None:
         name = Path(rel).name
         if name == "package.json":
             self.package_json(rel, lines)
@@ -161,14 +158,13 @@ class Detector:
         else:
             self.source(rel, lines)
 
-    def scan(self, root: str | Path) -> dict[str, Any]:
-        files = 0
-        for rel, path in walk(root):
-            files += 1
-            self.scan_file(rel, path)
+    def scan_file(self, rel: str, path: Path) -> None:
+        self.scan_lines(rel, read_lines(path))
+
+    def result(self, files_scanned: int) -> dict[str, Any]:
         found: dict[str, list[dict[str, Any]]] = {}
         for h in self.hits:
-            found.setdefault(h.pop("sdk"), []).append(h)
+            found.setdefault(h["sdk"], []).append({k: v for k, v in h.items() if k != "sdk"})
         keys = ("name", "vendor", "purpose", "tracker", "data_categories", "region", "sources", "notes")
         sdks = []
         for sid, evidence in found.items():
@@ -179,7 +175,14 @@ class Detector:
             entry["evidence"] = evidence
             sdks.append(entry)
         sdks.sort(key=lambda s: s["id"])
-        return {"tool": "detect_sdks", "files_scanned": files, "sdks": sdks}
+        return {"tool": "detect_sdks", "files_scanned": files_scanned, "sdks": sdks}
+
+    def scan(self, root: str | Path) -> dict[str, Any]:
+        files = 0
+        for rel, path in walk(root):
+            files += 1
+            self.scan_file(rel, path)
+        return self.result(files)
 
 
 def main(argv: list[str] | None = None) -> None:

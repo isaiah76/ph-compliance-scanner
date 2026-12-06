@@ -87,6 +87,36 @@ class DetectSdkTests(unittest.TestCase):
     def test_no_false_sdks(self):
         self.assertNotIn("segment", self.by_id)
 
+    def test_ignores_commented_sdks_and_keeps_hits(self):
+        files = {
+            "web/index.html": (
+                "<!-- <script src=\"https://connect.facebook.net/en_US/fbevents.js\"></script> -->\n"
+                "<!-- multi-line\n"
+                "<script src=\"https://static.hotjar.com/c/hotjar-1.js\"></script>\n"
+                "-->\n"
+            ),
+            "web/app.js": (
+                "// fbq('init', '123');\n"
+                "/*\n"
+                "mixpanel.init('tok');\n"
+                "*/\n"
+            ),
+            "api/app.py": "# requests.post('https://api.paymongo.com/v1/payment_intents')\n",
+        }
+        with make_repo(files) as d:
+            det = Detector()
+            out = det.scan(d)
+        self.assertEqual(out["sdks"], [])
+        self.assertEqual(det.hits, [])
+
+    def test_result_does_not_mutate_hits(self):
+        with make_repo({"web/index.html": '<script src="https://static.hotjar.com/c/hotjar-1.js"></script>\n'}) as d:
+            det = Detector()
+            first = det.scan(d)
+            second = det.result(1)
+        self.assertEqual(first, second)
+        self.assertIn("sdk", det.hits[0])
+
 
 if __name__ == "__main__":
     unittest.main()

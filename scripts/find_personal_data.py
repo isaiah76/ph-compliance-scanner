@@ -20,9 +20,9 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import (compile_any, compile_exact, compile_tokens, is_comment,  # noqa: E402
-                    is_test_path, load_ref, names_in, read_lines, snippet,
-                    walk, write_json, MAX_LINE_CHARS)
+from common import (compile_any, compile_exact, compile_tokens,  # noqa: E402
+                    is_test_path, iter_code_lines, load_ref, names_in,
+                    read_lines, snippet, walk, write_json)
 
 HOST_RE = re.compile(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 
@@ -97,16 +97,14 @@ class Scanner:
                     hits[cat.id] = (cat, "permission", m.group(0))
         return list(hits.values())
 
-    def scan_file(self, rel: str, path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    def scan_lines(self, rel: str, lines: list[str]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         findings, signals = [], []
         in_test = is_test_path(rel)
         for sig in self.signals:
             if sig["path"] and sig["path"].search(rel):
                 signals.append({"signal": sig["id"], "group": sig["group"], "file": rel,
                                 "line": 1, "via": "path", "snippet": rel, "in_test": in_test})
-        for no, line in enumerate(read_lines(path), 1):
-            if not line.strip() or len(line) > MAX_LINE_CHARS or is_comment(rel, line):
-                continue
+        for no, line in iter_code_lines(rel, lines):
             ctx = None
             for cat, via, match in self.scan_line(rel, line):
                 ctx = ctx or self.context(rel, line)
@@ -136,6 +134,9 @@ class Scanner:
                     item["host"] = host.group(1).lower() if host else None
                 signals.append(item)
         return findings, signals
+
+    def scan_file(self, rel: str, path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        return self.scan_lines(rel, read_lines(path))
 
     def scan(self, root: str | Path) -> dict[str, Any]:
         findings, signals, files = [], [], 0
