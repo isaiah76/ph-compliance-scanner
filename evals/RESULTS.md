@@ -20,7 +20,19 @@ Plugin version 0.0.1. Command: `python3 scripts/run_evals.py`. All checks pass.
 
 ## Full skill runs
 
-Not graded yet. Each run costs about $1.75 of Claude usage. A graded batch is planned before v0.1.0.
+### 2026-12-06: fx-express-analytics (graded)
+
+Model claude-opus-5-5, plugin version 0.0.1, cost $1.69, 316 s. Command: `python3 scripts/run_evals.py --reports evals/runs --fixture fx-express-analytics`.
+
+| Fixture | Required found | Recall | Findings | False positives | Citations | Evidence | Wording |
+|---|---|---|---|---|---|---|---|
+| fx-express-analytics | 7/7 | 1.00 | 9 | 0 | ok | ok | ok |
+
+The report is published as [docs/sample-report.md](../docs/sample-report.md).
+
+### Earlier runs
+
+The other fixtures are not graded yet. Each run costs about $1.75 of Claude usage. A graded batch is planned before v0.1.0.
 
 - **2026-12-05 (M4), fx-express-analytics, claude-opus-5-5:** every planted gap was found. All evidence locations were valid. All 79 citations passed verification.
 - **2026-12-06, 7 fixtures, claude-opus-5-5:**

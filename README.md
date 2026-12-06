@@ -56,6 +56,30 @@ Add "and draft a privacy notice" to get a draft notice too. Output goes to `ph-c
 
 Add `ph-compliance-report/` to the scanned repo's `.gitignore` if you do not want to commit it.
 
+## Example
+
+Here is part of a real report on [`fx-express-analytics`](evals/fixtures/fx-express-analytics), a small signup app with planted gaps. Full report: [docs/sample-report.md](docs/sample-report.md).
+
+> **Summary:** 9 possible gaps: 3 high, 6 medium, 0 low.
+>
+> ### F-001: Inform data subjects before their personal data is collected
+>
+> - **Severity:** high (high: collection with no notice at all.)
+> - **Obligation:** PH-DPA-NOTICE-001
+>
+> Personal data is collected at public/index.html:28-31 (signup form: full name, email, mobile number, password) and received at server.js:14, but no privacy notice was found in the codebase.
+>
+> **Evidence**
+>
+> - `public/index.html:29` (collection point): `<label>Email <input type="email" name="email" required></label>`
+> - `server.js:14` (API handler receiving personal data): `const { fullName, email, mobileNumber, password } = req.body;`
+>
+> **Legal basis**
+>
+> - IRR-AMENDED Sec. 34(a)(2): "before the entry of his or her personal data into the processing system of the personal information controller, or at the next practical opportunity"
+>
+> **Suggested fix.** Add a privacy notice page (served from public/) and link it next to the 'Create account' button, before submission.
+
 ## Privacy
 
 The scan runs locally. It makes no network calls and sends no code or data anywhere. Bundled scripts use the Python 3 standard library only.
