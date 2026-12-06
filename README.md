@@ -12,7 +12,11 @@
 </p>
 
 <p>
-  Codebase scanner and AI agent skill that maps personal-data handling to Philippine data privacy law (RA 10173, its IRR, and NPC issuances) with <code>file:line</code> evidence, verbatim legal citations, and optional privacy notice drafting. Built on the Python 3.9+ standard library, it supports Claude Code, Antigravity, OpenAI Codex, Cursor, GitHub Copilot, OpenCode, and standalone CLI execution.
+  An AI agent skill that reviews your codebase for compliance with Philippine data privacy law. It finds where your code collects, stores, or shares personal data. It then checks each of those spots against the Data Privacy Act of 2012 (RA 10173), its Implementing Rules and Regulations, and National Privacy Commission issuances.
+</p>
+
+<p>
+  Works in Claude Code, Antigravity, OpenAI Codex, Cursor, GitHub Copilot and OpenCode, or on its own from the command line.
 </p>
 
 </div>
@@ -60,14 +64,7 @@ In the repository you want to audit, prompt your AI coding agent:
 Run a Philippine data privacy audit of this repo.
 ```
 
-Append `and draft a privacy notice` to also generate `privacy-notice.md`. Outputs go to `ph-compliance-report/` in the target repository:
-
-| File | Contents |
-|---|---|
-| `report.md`, `report.json` | Data inventory, possible gaps with `file:line` evidence and legal basis, organizational questions |
-| `inventory.json` | Merged deterministic scan (data categories, SDKs, outbound hosts, consent signals) |
-| `findings.json` | Verified findings used to render the report |
-| `privacy-notice.md` | Draft privacy notice (when requested) |
+The inventory, possible gaps with `file:line` evidence and verbatim legal citations, and follow-up questions are presented **directly in the chat**, so you can answer organizational questions, draft or refine a privacy notice (`and draft a privacy notice`), or fix gaps interactively. Append `and save the report` if you also want `report.md`, `report.json`, and optional `privacy-notice.md` written to `ph-compliance-report/`.
 
 ## Sample Output
 
