@@ -62,5 +62,5 @@ python3 SKILL_DIR/scripts/verify_citations.py --jurisdiction J --repo REPO OUT/p
 
 ## Rules
 
-- Use Bash only for the command above. Make no network calls. Write only `OUT/privacy-notice.md`.
+- Use shell commands (e.g. Bash) only for the command above. Make no network calls. Write only `OUT/privacy-notice.md`.
 - Finish with a short summary: sections written and the number of `[[TO CONFIRM]]` placeholders.

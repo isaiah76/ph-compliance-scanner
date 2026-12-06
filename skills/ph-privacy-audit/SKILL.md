@@ -3,6 +3,9 @@ name: ph-privacy-audit
 description: Scan the current codebase for personal data collection, storage, logging and sharing, map it to Philippine Data Privacy Act (RA 10173), IRR and NPC obligations, and write a gap report with file:line evidence and verbatim legal citations. Use when the user asks for a Philippine data privacy audit, DPA/NPC gap analysis, or a privacy notice draft for a PH app.
 license: Apache-2.0
 compatibility: Requires Python 3.9+ (standard library only). Runs locally; makes no network calls.
+metadata:
+  author: isaiah76
+  version: "0.1.0"
 allowed-tools: Read Grep Glob Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*)
 ---
 
@@ -21,7 +24,7 @@ Produce a technical gap analysis of the scanned code against data privacy obliga
 
 ## Paths
 
-- `SKILL_DIR` = `${CLAUDE_SKILL_DIR}` (the directory containing this file). If that text was not replaced with a path, use the directory you loaded this file from.
+- `SKILL_DIR` = the directory containing this `SKILL.md` file (in Claude Code, `${CLAUDE_SKILL_DIR}` expands to this path).
 - `SCRIPTS` = `SKILL_DIR/scripts`, `REFS` = `SKILL_DIR/references`, `AGENTS` = `SKILL_DIR/agents`.
 - `REPO` = the path the user gave, else the current working directory. Use absolute paths.
 - `J` = the jurisdiction the user asked for, else `ph`. It must have `REFS/J/obligations.yaml`.
@@ -75,8 +78,9 @@ Do not paste the whole report into the chat.
 
 ## Running the subagents
 
-- In Claude Code with this plugin installed, the subagent types are `ph-compliance-scanner-skill:ph-scanner`, `ph-compliance-scanner-skill:ph-privacy-checker`, `ph-compliance-scanner-skill:ph-verifier` and `ph-compliance-scanner-skill:ph-notice-drafter`. Run them one after another; each step needs the previous file.
-- If those subagents are not available (manual install, other tools), do each step yourself: read `AGENTS/<name>.md` and follow its instructions, using the same paths.
+- **Claude Code (plugin install):** the subagent types are `ph-compliance-scanner-skill:ph-scanner`, `ph-compliance-scanner-skill:ph-privacy-checker`, `ph-compliance-scanner-skill:ph-verifier` and `ph-compliance-scanner-skill:ph-notice-drafter`. Run them one after another; each step needs the previous file.
+- **Other harnesses with subagents** (e.g. Codex, Cursor, Antigravity, OpenCode): delegate each step sequentially to a subagent with the instructions in `AGENTS/<name>.md` and the four paths (`REPO`, `OUT`, `SKILL_DIR`, `J`).
+- **Single-agent harnesses (or manual skill install):** do each step yourself in order by reading `AGENTS/<name>.md` and following its instructions, using the same paths.
 
 ## Output files in `OUT`
 

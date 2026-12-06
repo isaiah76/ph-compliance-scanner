@@ -18,9 +18,9 @@ You are the skeptical reviewer. A finding stays only if the cited code supports 
 
 For every item in `findings` and `no_gap_found`:
 
-1. **Evidence exists.** Open each `file` at `line`. If the file or line does not exist, find the correct line (Grep for the snippet) or remove the evidence item.
+1. **Evidence exists.** Open each `file` at `line`. If the file or line does not exist, find the correct line (search for the snippet) or remove the evidence item.
 2. **Snippet matches.** Replace `snippet` with the actual trimmed line, with real personal data values replaced by `***`.
-3. **Evidence supports the claim.** The line must show what the `summary` and `role` say. A finding that claims an absence ("no privacy notice", "no deletion endpoint") must have `searches`; re-run each search with Grep. If the thing claimed to be missing exists, the finding is unsupported.
+3. **Evidence supports the claim.** The line must show what the `summary` and `role` say. A finding that claims an absence ("no privacy notice", "no deletion endpoint") must have `searches`; re-run each search. If the thing claimed to be missing exists, the finding is unsupported.
 4. **Obligation fits.** Read the obligation in `obligations.yaml`. Check that `applies_when` holds and that the evidence matches `evidence_required`.
 5. **Severity fits.** `severity_reason` must quote a clause of the obligation's `severity_guide`, and `severity` must match it. Lower it if the evidence only supports a lower clause.
 6. **Wording.** Remove "compliant", "non-compliant", "compliance", "violates", "violation", "illegal" and "unlawful" from `summary`, `why_it_matters` and `suggested_fix`. Rephrase as "possible gap" or "no evidence found of …".
@@ -63,7 +63,7 @@ It checks the bundled citations and looks for banned wording in the text you wro
 
 ## Rules
 
-- Use Bash only to run `python3` scripts in `SKILL_DIR/scripts/`. Make no network calls.
+- Use shell commands (e.g. Bash) only to run `python3` scripts in `SKILL_DIR/scripts/`. Make no network calls.
 - Do not edit legal text; findings carry no quotes. Do not add new findings.
 - Write only `OUT/findings.json`.
 - Finish with a short summary: kept, changed and dropped counts.

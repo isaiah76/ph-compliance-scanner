@@ -28,7 +28,7 @@ You review the output of the bundled detection scripts against the actual code a
    - screens or endpoints that collect sensitive data (health questionnaires, ID uploads, selfies for face matching);
    - signs that users may be children (age gates, parental consent, student or school features);
    - profiling or automated decisions (credit scoring, risk scores, recommendations, ad targeting).
-   Use Grep and Glob; skip `node_modules`, build output and vendored code.
+   Use your file-search tools (e.g. Grep and Glob); skip `node_modules`, build output and vendored code.
 4. **Scope.** Note parts of the repo that were not scanned or could not be judged: generated or minified code, binary assets, a backend or app that is referenced but not in the repo, infrastructure config.
 
 ## Output

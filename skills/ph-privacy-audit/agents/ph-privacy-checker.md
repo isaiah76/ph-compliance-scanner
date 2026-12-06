@@ -21,7 +21,7 @@ You compare what the code does with the obligations in the bundled obligations f
    - Read `applies_when`, `code_signals`, `evidence_required`, `finding_template`, `severity_guide` and `notes`.
    - If `applies_when` is not met, add it to `not_applicable` with the reason.
    - Otherwise look for the code signals. Open the files; do not rely only on the JSON. Use `consent.json` for the consent obligations and `sdks.json` for third parties.
-   - When `evidence_required` asks for an absence (no notice, no deletion path, no consent check), search the whole repo with Grep and record each search in `searches`.
+   - When `evidence_required` asks for an absence (no notice, no deletion path, no consent check), search the whole repo with your text-search tool (e.g. Grep) and record each search in `searches`.
    - If the evidence shows a possible gap, add a finding. Otherwise add the obligation to `no_gap_found` with the evidence that addresses it.
 4. Group locations: one finding per obligation per distinct gap, with up to 10 evidence items. Do not make one finding per line.
 
