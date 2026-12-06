@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -11,20 +12,49 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/ph-privacy-audit"
 
 
+def skill_version() -> str | None:
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    if text.startswith("---\n"):
+        end = text.find("\n---", 4)
+        if end != -1:
+            m = re.search(
+                r"(?m)^metadata:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+version:\s*[\"']?([^\"'\s#]+)",
+                text[4:end],
+            )
+            if m:
+                return m.group(1)
+    return None
+
+
 class SkillLayoutTests(unittest.TestCase):
-    def test_symlinks_stay_inside_plugin(self):
+    def test_skill_is_self_contained(self):
+        self.assertTrue((SKILL / "SKILL.md").is_file())
+        self.assertFalse((SKILL / "SKILL.md").is_symlink())
+        for name in ("scripts", "references", "agents", "assets"):
+            d = SKILL / name
+            with self.subTest(name=name):
+                self.assertTrue(d.is_dir())
+                self.assertFalse(d.is_symlink())
+        for dirpath, dirnames, filenames in os.walk(SKILL):
+            for entry in dirnames + filenames:
+                p = Path(dirpath) / entry
+                self.assertFalse(p.is_symlink(), f"unexpected symlink inside skill: {p}")
+
+    def test_repo_root_symlinks_point_into_skill(self):
         for name in ("scripts", "references", "agents"):
-            link = SKILL / name
+            link = ROOT / name
             with self.subTest(name=name):
                 self.assertTrue(link.is_symlink())
                 self.assertFalse(os.path.isabs(os.readlink(link)))
-                self.assertEqual(link.resolve(), ROOT / name)
+                self.assertEqual(link.resolve(), SKILL / name)
 
-    def test_manual_copy_runs(self):
-        """A dereferenced copy of the skill folder (manual install) works on its own."""
+    def test_plain_copy_runs_and_reports_version(self):
+        """A plain copy of the skill folder (no -L needed) works and reports tool_version."""
+        expected_version = skill_version()
+        self.assertIsNotNone(expected_version)
         with tempfile.TemporaryDirectory() as tmp:
             skill = Path(tmp) / "ph-privacy-audit"
-            shutil.copytree(SKILL, skill, symlinks=False,
+            shutil.copytree(SKILL, skill, symlinks=True,
                             ignore=shutil.ignore_patterns("__pycache__"))
             repo = Path(tmp) / "repo"
             repo.mkdir()
@@ -33,6 +63,18 @@ class SkillLayoutTests(unittest.TestCase):
                            check=True, capture_output=True)
             inv = json.loads((repo / "ph-compliance-report/inventory.json").read_text())
             self.assertIn("email", {c["category"] for c in inv["data_categories"]})
+            self.assertEqual(inv["metadata"]["tool_version"], expected_version)
+
+    def test_manifests_share_version(self):
+        ver = skill_version()
+        self.assertTrue(ver)
+        claude = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        cursor = json.loads((ROOT / ".cursor-plugin/plugin.json").read_text(encoding="utf-8"))
+        gemini = json.loads((ROOT / "gemini-extension.json").read_text(encoding="utf-8"))
+        self.assertEqual(claude["version"], ver)
+        self.assertEqual(cursor["version"], ver)
+        self.assertEqual(gemini["version"], ver)
+        self.assertNotIn("contextFileName", gemini)
 
 
 if __name__ == "__main__":
