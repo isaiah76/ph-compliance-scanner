@@ -64,14 +64,13 @@ Excerpt from [`fx-express-analytics`](evals/fixtures/fx-express-analytics) ([ful
 
 > **9 possible gaps found** — **3 High**, **6 Medium**, **0 Low** *(5 files scanned)*
 >
-> ### High priority
+> ## High priority
 >
-> #### 1. Inform data subjects before their personal data is collected
+> ### 1. Inform data subjects before their personal data is collected
 >
 > Personal data is collected at public/index.html:28-31 (signup form: full name, email, mobile number, password) and received at server.js:14, but no privacy notice was found in the codebase. People submit their name, email and mobile number without being told who collects it, why, who receives it, or how long it is kept.
 >
 > - **Fix:** Add a privacy notice page (served from public/) and link it next to the 'Create account' button, before submission.
-> - **Where:** `public/index.html:28`, `public/index.html:29`, `public/index.html:30` (+2 more)
 > - **Law:** DPA IRR Sec. 34(a)(2): "before the entry of his or her personal data into the processing system of the personal information controller, or at the next practical opportunity"
 
 ## Disclaimer

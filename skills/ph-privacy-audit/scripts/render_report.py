@@ -34,39 +34,6 @@ from verify_citations import Verifier  # noqa: E402
 from common import REFERENCES, line_count, load_ref, snippet, write_json  # noqa: E402
 
 LEVELS = ("high", "medium", "low")
-CATEGORY_LABELS: dict[str, str] = {
-    "name": "Names",
-    "online_identifier": "Usernames & account IDs",
-    "email": "Email addresses",
-    "phone": "Phone numbers",
-    "address": "Addresses",
-    "birthdate": "Dates of birth",
-    "age": "Ages",
-    "gender": "Gender",
-    "marital_status": "Marital status",
-    "gov_id_ph": "Philippine government IDs",
-    "gov_id_generic": "Government IDs",
-    "financial": "Financial & payment data",
-    "ip_address": "IP addresses",
-    "device_id": "Device & advertising IDs",
-    "geolocation": "Location data",
-    "biometric_on_device": "On-device biometrics",
-    "biometric_data": "Biometric data",
-    "health": "Health & medical data",
-    "religion_philosophy": "Religious or philosophical beliefs",
-    "ethnicity_race": "Race or ethnicity",
-    "political_affiliation": "Political affiliation",
-    "sexual_life": "Sexual life",
-    "sexual_orientation": "Sexual orientation",
-    "education": "Education records",
-    "genetic": "Genetic data",
-    "criminal_record": "Criminal records",
-    "children": "Children's data",
-    "behavioral": "Activity & tracking events",
-    "communications": "Messages & uploaded files",
-    "credentials": "Passwords & tokens",
-    "user_record": "User records in logs",
-}
 INSTRUMENT_LABELS: dict[str, str] = {
     "RA-10173": "RA 10173",
     "IRR-AMENDED": "DPA IRR",
@@ -365,52 +332,12 @@ def md_escape(text: Any) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
-def loc(e: Doc) -> str:
-    return f"`{e['file']}:{e['line']}`"
-
-
-def category_label(cat: str) -> str:
-    return CATEGORY_LABELS.get(cat, cat.replace("_", " ").capitalize())
-
-
 def instrument_label(inst: str) -> str:
     return INSTRUMENT_LABELS.get(inst, inst)
 
 
-def is_sensitive(cat_doc: Doc) -> bool:
-    return (
-        cat_doc.get("classification") == "sensitive_personal_information"
-        or cat_doc.get("severity_as") == "sensitive_personal_information"
-    )
-
-
-def format_locations(evidence: list[Doc], limit: int = 3) -> str:
-    unique: list[str] = []
-    seen: set[tuple[Any, Any]] = set()
-    for e in evidence:
-        key = (e.get("file"), e.get("line"))
-        if key not in seen:
-            seen.add(key)
-            unique.append(loc(e))
-    shown = ", ".join(unique[:limit])
-    extra = len(unique) - limit
-    if extra > 0:
-        return f"{shown} (+{extra} more)"
-    return shown
-
-
-def format_service(name: str, purpose: str, region: str) -> str:
-    clean_region = region.split(";", 1)[0].strip() if region else ""
-    if clean_region.lower().startswith("not stated"):
-        clean_region = ""
-    details = [p for p in (purpose.strip(), clean_region) if p]
-    if details:
-        return f"{md_escape(name)} ({md_escape(' — '.join(details))})"
-    return md_escape(name)
-
-
 def render_md(r: Doc) -> str:
-    m, s, inv = r["metadata"], r["summary"], r["inventory"]
+    m, s = r["metadata"], r["summary"]
     files = int(m.get("files_scanned", 0))
     files_text = f"({files} file{'s' if files != 1 else ''} scanned)"
     out: list[str] = [f"# Privacy Audit: {md_escape(m.get('repo_name', 'repository'))}", ""]
@@ -424,60 +351,31 @@ def render_md(r: Doc) -> str:
             f"**{s['by_severity']['low']} Low** *{files_text}*",
             "",
         ]
-    else:
-        out += [f"**No possible gaps found** *{files_text}*", ""]
-
-    if r["findings"]:
-        out += ["## At a glance", "", "| Priority | Issue | Where |", "|---|---|---|"]
-        for f in r["findings"]:
-            out.append(
-                f"| {f['severity'].capitalize()} | {md_escape(f['title'])} | {format_locations(f['evidence'])} |"
-            )
-        out.append("")
-
-    cats: list[Doc] = inv["data_categories"]
-    sensitive = [c for c in cats if is_sensitive(c)]
-    regular = [c for c in cats if not is_sensitive(c)]
-    services = [
-        format_service(str(sdk.get("name", sdk["id"])), str(sdk.get("purpose", "")), str(sdk.get("region", "")))
-        for sdk in inv["sdks"]
-    ] + [
-        format_service(str(tp.get("name", "")), str(tp.get("purpose", "")), str(tp.get("region", "")))
-        for tp in inv["third_parties_from_review"]
-    ]
-    if sensitive or regular or services:
-        out += ["## What personal data your app handles", ""]
-        if sensitive:
-            out.append("- **Sensitive data:** " + ", ".join(category_label(str(c["category"])) for c in sensitive) + ".")
-        if regular:
-            out.append("- **Personal data:** " + ", ".join(category_label(str(c["category"])) for c in regular) + ".")
-        if services:
-            out.append("- **Third-party services:** " + ", ".join(services) + ".")
-        out.append("")
-
-    out += ["## Issues to address", ""]
-    if not r["findings"]:
-        out += ["No possible gaps were found for the code checks run.", ""]
-    else:
         idx = 0
         for lvl in LEVELS:
             group = [f for f in r["findings"] if f["severity"] == lvl]
             if not group:
                 continue
-            out += [f"### {lvl.capitalize()} priority", ""]
+            out += [f"## {lvl.capitalize()} priority", ""]
             for f in group:
                 idx += 1
                 summary = md_escape(f["summary"]).strip()
                 why = md_escape(f.get("why_it_matters", "")).strip()
                 body = f"{summary} {why}" if why and why not in summary else summary
-                out += [f"#### {idx}. {md_escape(f['title'])}", "", body, ""]
+                out += [f"### {idx}. {md_escape(f['title'])}", "", body, ""]
                 if f.get("suggested_fix"):
                     out.append(f"- **Fix:** {md_escape(f['suggested_fix'])}")
-                out.append(f"- **Where:** {format_locations(f['evidence'])}")
                 if f.get("legal_basis"):
                     b = f["legal_basis"][0]
                     out.append(f"- **Law:** {instrument_label(b['instrument'])} Sec. {b['section']}: \"{b['quote']}\"")
                 out.append("")
+    else:
+        out += [
+            f"**No possible gaps found** *{files_text}*",
+            "",
+            "No possible gaps were found for the code checks run.",
+            "",
+        ]
 
     if r["no_gap_found"]:
         out += ["## Checks with no issues found", ""]

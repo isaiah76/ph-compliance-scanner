@@ -68,17 +68,18 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("disclaimer", md.lower())
         self.assertNotIn("limitations", md.lower())
         self.assertIn("# Privacy Audit:", md)
-        self.assertIn("## At a glance", md)
-        self.assertIn("## What personal data your app handles", md)
-        self.assertIn("Email addresses", md)
-        self.assertIn("Names", md)
-        self.assertIn("## Issues to address", md)
-        self.assertIn("### High priority", md)
+        self.assertIn("## High priority", md)
+        self.assertIn("### 1. ", md)
         self.assertIn("**Fix:**", md)
-        self.assertIn("**Where:**", md)
         self.assertIn("**Law:** DPA IRR Sec. 34(a)(2): \"", md)
-        self.assertIn("`app/signup.html:2`", md)
         self.assertIn("## Questions for your team", md)
+        self.assertNotIn("## At a glance", md)
+        self.assertNotIn("## What personal data", md)
+        self.assertNotIn("**Where:**", md)
+        self.assertNotIn("`app/signup.html:2`", md)
+        self.assertNotIn("Outbound hosts", md)
+        self.assertNotIn("Third parties", md)
+        self.assertNotIn("Data inventory", md)
         self.assertNotIn("Skipped directories", md)
         self.assertNotIn("node_modules", md)
         self.assertNotIn("PH-DPA-SEC-001", md)
@@ -131,29 +132,32 @@ class RenderTests(unittest.TestCase):
         self.assertNotIn("disclaimer", md.lower())
         self.assertNotIn("limitations", md.lower())
 
-    def test_compact_formatting_labels_sensitive_and_no_gap_found(self):
+    def test_severity_grouping_and_no_gap_found(self):
         extra_files = {
             "app/intake.py": (
                 "email = request.form['email']\n"
                 "diagnosis = request.form['diagnosis']\n"
-                "a = 1\nb = 2\nc = 3\nd = 4\n"
             ),
         }
         doc = {
-            "findings": [{
-                "obligation": "PH-DPA-NOTICE-001",
-                "summary": "The intake form collects personal details without a privacy notice.",
-                "why_it_matters": "Visitors cannot see who collects their data.",
-                "severity": "high",
-                "confidence": "high",
-                "evidence": [
-                    {"file": "app/intake.py", "line": 1},
-                    {"file": "app/intake.py", "line": 1},  # duplicate location
-                    {"file": "app/intake.py", "line": 2},
-                    {"file": "app/intake.py", "line": 3},
-                    {"file": "app/intake.py", "line": 4},
-                ],
-            }],
+            "findings": [
+                {
+                    "obligation": "PH-DPA-SEC-003",
+                    "summary": "Email addresses are written to application logs.",
+                    "why_it_matters": "Logs are often shared widely.",
+                    "severity": "medium",
+                    "confidence": "high",
+                    "evidence": [{"file": "app/intake.py", "line": 1}],
+                },
+                {
+                    "obligation": "PH-DPA-NOTICE-001",
+                    "summary": "The intake form collects personal details without a privacy notice.",
+                    "why_it_matters": "Visitors cannot see who collects their data.",
+                    "severity": "high",
+                    "confidence": "high",
+                    "evidence": [{"file": "app/intake.py", "line": 1}, {"file": "app/intake.py", "line": 2}],
+                },
+            ],
             "no_gap_found": [{
                 "obligation": "PH-DPA-SEC-001",
                 "reason": "All external endpoints use HTTPS.",
@@ -162,21 +166,25 @@ class RenderTests(unittest.TestCase):
             "not_applicable": [
                 {"obligation": o, "reason": "test"}
                 for o in CODE_OBS
-                if o not in {"PH-DPA-NOTICE-001", "PH-DPA-SEC-001"}
+                if o not in {"PH-DPA-NOTICE-001", "PH-DPA-SEC-003", "PH-DPA-SEC-001"}
             ],
         }
         with make_repo(extra_files) as d:
             out = self.run_build(d, doc)
             self.assertEqual(main([d]), 0)
+            report = json.loads((out / "report.json").read_text())
             md = (out / "report.md").read_text()
             check = Verifier("ph")
             check.md_file(out / "report.md")
         self.assertEqual(check.problems, [])
-        self.assertIn("- **Sensitive data:** Health & medical data.", md)
-        self.assertIn("- **Personal data:** Email addresses.", md)
-        self.assertIn("`app/intake.py:1`, `app/intake.py:2`, `app/intake.py:3` (+1 more)", md)
+        self.assertIn("app/intake.py", {e["file"] for e in report["findings"][0]["evidence"]})
+        self.assertTrue(report["inventory"]["data_categories"])
+        self.assertIn("## High priority\n\n### 1. ", md)
+        self.assertIn("## Medium priority\n\n### 2. ", md)
         self.assertIn("## Checks with no issues found", md)
         self.assertIn("- **Encrypt personal data in transit and at rest:** All external endpoints use HTTPS.", md)
+        self.assertNotIn("**Where:**", md)
+        self.assertNotIn("What personal data your app handles", md)
         self.assertNotIn("PH-DPA-SEC-001", md)
         self.assertNotIn("PH-DPA-CONSENT-001", md)
 

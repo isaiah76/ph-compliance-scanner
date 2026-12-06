@@ -69,7 +69,7 @@ Run the **ph-notice-drafter** subagent with the same paths. It writes `OUT/priva
 
 ### 7. Present the report directly in chat
 
-- Read `OUT/report.md` (and `OUT/privacy-notice.md` if generated) and **present the rendered report directly in your reply**, keeping every `file:line` citation and verbatim legal quote exactly as rendered (never rewrite or paraphrase legal quotes, and never introduce banned wording).
+- Read `OUT/report.md` (and `OUT/privacy-notice.md` if generated) and **present the rendered report directly in your reply**, keeping every verbatim legal quote exactly as rendered (never rewrite or paraphrase legal quotes, and never introduce banned wording). Note that full `file:line` evidence and data inventory remain in `OUT/report.json` if the user asks where an issue is in code.
 - Highlight the **Questions for your team** (and any `[[TO CONFIRM]]` placeholders if a privacy notice was drafted) and invite the user to reply directly in chat to answer them, refine the privacy notice, fix specific gaps in code, or export `report.md` / `report.json` / `privacy-notice.md` to disk.
 - If the user explicitly asked to save files, also list the paths written in `OUT`.
 
