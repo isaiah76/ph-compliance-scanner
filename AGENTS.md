@@ -4,15 +4,18 @@ These are instructions for AI coding agents working in this repository. CLAUDE.m
 
 ## What this is
 
-A Claude Code plugin and agent skill (`ph-privacy-audit`). It scans a code repository for personal-data handling and maps what it finds to the Philippine Data Privacy Act (RA 10173), its IRR and NPC issuances. It writes a gap report (`report.md` and `report.json`) with `file:line` evidence and verbatim legal citations. It can also draft a privacy notice.
+An open AI agent skill (`ph-privacy-audit`) and multi-harness plugin (Claude Code, Cursor, Gemini CLI, Codex, Antigravity, Copilot, OpenCode). It scans a code repository for personal-data handling and maps what it finds to the Philippine Data Privacy Act (RA 10173), its IRR and NPC issuances. It writes a gap report (`report.md` and `report.json`) with `file:line` evidence and verbatim legal citations. It can also draft a privacy notice.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `.claude-plugin/` | `plugin.json` and `marketplace.json` (the repo is its own marketplace). |
-| `skills/ph-privacy-audit/SKILL.md` | The skill workflow. `scripts`, `references` and `agents` in this folder are relative symlinks to the repo-root folders. |
-| `agents/` | Subagents: `ph-scanner`, `ph-privacy-checker`, `ph-verifier`, `ph-notice-drafter`. |
+| `.claude-plugin/` | `plugin.json` and `marketplace.json` (Claude Code plugin & marketplace). |
+| `.cursor-plugin/` | `plugin.json` (Cursor plugin manifest). |
+| `gemini-extension.json` | Gemini CLI extension manifest. |
+| `skills/ph-privacy-audit/` | Self-contained skill (`SKILL.md`, `assets/`, `scripts/`, `references/`, `agents/`). |
+| `agents/`, `scripts/`, `references/` | Repo-root relative symlinks into `skills/ph-privacy-audit/`. |
+| `agents/` | Subagents (`skills/ph-privacy-audit/agents/`): `ph-scanner`, `ph-privacy-checker`, `ph-verifier`, `ph-notice-drafter`. |
 | `scripts/` | Deterministic pipeline: `build_inventory.py` (runs `find_personal_data.py`, `detect_sdks.py`, `detect_consent_flow.py`), `render_report.py`, `verify_citations.py`, `run_evals.py`. `common.py` and `miniyaml.py` are shared helpers. |
 | `references/common/` | Jurisdiction-neutral data: data categories, code signals, SDK catalog. |
 | `references/ph/` | Philippine legal sources as sectioned Markdown, plus `obligations.yaml`, `classification.yaml` and `SOURCES.md` (provenance and snapshot date). |
@@ -27,7 +30,7 @@ python3 -m unittest                                    # all tests, including th
 python3 scripts/run_evals.py                           # scanner evals against evals/expected/
 python3 scripts/verify_citations.py [FILE ...]         # check citations and banned wording
 python3 scripts/build_inventory.py REPO --out-dir DIR  # run the scanners on a repo
-mypy --strict --python-version 3.10 scripts            # type check (mypy no longer accepts 3.9)
+mypy --strict --python-version 3.10 skills/ph-privacy-audit/scripts  # type check (mypy no longer accepts 3.9)
 ```
 
 ## Hard rules

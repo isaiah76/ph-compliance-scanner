@@ -55,7 +55,7 @@ The agent definitions live in `agents/`. Each one gets the same four paths: `REP
 | ph-verifier | Candidate findings, code | `findings.json` | Re-reads every cited line. Drops or downgrades unsupported claims. Fixes wording. Runs `verify_citations.py`. |
 | ph-notice-drafter | `report.json`, obligations, the notice template | `privacy-notice.md` | Fills `assets/privacy-notice-template.md`. Anything not shown in code stays a `[[TO CONFIRM]]` placeholder. |
 
-Without plugin subagents (manual install or another harness), the main agent reads each `agents/<name>.md` and does the step itself.
+In Claude Code, plugin subagents run via `ph-compliance-scanner-skill:<name>`. Other subagent-capable harnesses (Codex, Cursor, Antigravity, OpenCode) delegate using `agents/<name>.md`, and single-agent harnesses read each `agents/<name>.md` and run the steps inline.
 
 ### 5. Render
 
@@ -106,9 +106,11 @@ The legal Markdown is produced by `tools/ingest_pdf.py`, a dev-only tool that us
 
 ## Packaging
 
-- `.claude-plugin/plugin.json` and `marketplace.json` make the repo its own plugin marketplace.
-- `skills/ph-privacy-audit/` holds `SKILL.md` and `assets/`. Its `scripts`, `references` and `agents` entries are relative symlinks to the repo-root folders. Plugin installs keep them; a manual install copies with `cp -rL`.
-- Scripts locate data with `Path(__file__).resolve().parents[1]`, which works in both layouts.
+- `.claude-plugin/plugin.json` and `marketplace.json` package the repo for Claude Code.
+- `.cursor-plugin/plugin.json` packages the repo for Cursor, and `gemini-extension.json` packages it for Gemini CLI.
+- `skills/ph-privacy-audit/` is self-contained (`SKILL.md`, `assets/`, `scripts/`, `references/`, `agents/`), so installers (`npx skills add`, `cp -r`, Windows clones) work with no symlinks inside the skill folder.
+- Repo-root `scripts`, `references`, and `agents` are relative symlinks into `skills/ph-privacy-audit/` so repo-root paths and Claude Code root auto-discovery keep working.
+- Scripts locate skill data with `Path(__file__).resolve().parents[1]`, which works in both repo checkouts and copied skill directories.
 
 ## Evals
 

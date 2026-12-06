@@ -1,6 +1,6 @@
 # PH Compliance Scanner
 
-A Claude Code plugin that scans a software project for personal data handling and maps it to Philippine data privacy law: the Data Privacy Act of 2012 (RA 10173), its Implementing Rules and Regulations, and National Privacy Commission (NPC) issuances.
+An AI agent skill and local-only scanner that checks a software project for personal data handling and maps it to Philippine data privacy law: the Data Privacy Act of 2012 (RA 10173), its Implementing Rules and Regulations, and National Privacy Commission (NPC) issuances. Works with Claude Code, OpenAI Codex, Cursor, Gemini CLI, Antigravity, GitHub Copilot, Windsurf, OpenCode, and as a standalone Python CLI.
 
 > **Status: alpha (v0.1.0).** The full pipeline runs and is tested against 9 fixture apps (see [evals](evals/RESULTS.md)). Expect some false positives, and review every finding.
 
@@ -19,27 +19,51 @@ A Claude Code plugin that scans a software project for personal data handling an
 
 ## Install
 
-### As a Claude Code plugin
+### Any compatible agent (Codex, Cursor, Gemini CLI, Antigravity, Copilot, OpenCode, Claude Code)
+
+```bash
+npx skills add isaiah76/ph-compliance-scanner-skill
+```
+
+### Claude Code plugin
 
 ```
 /plugin marketplace add isaiah76/ph-compliance-scanner-skill
 /plugin install ph-compliance-scanner-skill@ph-compliance-scanner
 ```
 
+### Gemini CLI extension
+
+```bash
+gemini extensions install https://github.com/isaiah76/ph-compliance-scanner-skill
+```
+
+### Cursor
+
+Install with `npx skills add isaiah76/ph-compliance-scanner-skill -a cursor`, or load this repo via `.cursor-plugin/plugin.json`.
+
 ### Manual skill install
 
-The skill folder links to the repo's `scripts/`, `references/` and `agents/`. Copy it with links resolved:
+`skills/ph-privacy-audit/` is self-contained (no symlinks inside), so a plain copy works into `~/.agents/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`, `~/.codex/skills/`, `~/.gemini/skills/`, or a project's `.agents/skills/`:
 
 ```bash
 git clone https://github.com/isaiah76/ph-compliance-scanner-skill.git
-cp -rL ph-compliance-scanner-skill/skills/ph-privacy-audit ~/.claude/skills/
+cp -r ph-compliance-scanner-skill/skills/ph-privacy-audit ~/.agents/skills/
 ```
 
-Other harnesses that support the `SKILL.md` format work the same way. Without plugin subagents, the skill runs each agent's steps itself.
+Other harnesses that support the `SKILL.md` format work the same way. Harnesses with subagent support run each agent's step in sequence; single-agent harnesses follow each `agents/<name>.md` step directly.
+
+### Standalone Python CLI (no AI agent)
+
+```bash
+python3 ph-compliance-scanner-skill/skills/ph-privacy-audit/scripts/build_inventory.py /path/to/repo
+```
+
+This runs the deterministic data, SDK, and consent inventory locally (Python 3.9+ standard library only, no LLM required) and writes `inventory.json`, `personal_data.json`, `sdks.json`, and `consent.json`.
 
 ## Usage
 
-In the repository you want to check, ask Claude Code:
+In the repository you want to check, ask your AI coding agent:
 
 ```text
 Run a Philippine data privacy audit of this repo.
