@@ -12,6 +12,7 @@ from build_inventory import main as build_main  # noqa: E402
 from miniyaml import load_file  # noqa: E402
 from render_report import Problems, build_report, main, render_md  # noqa: E402
 from test_find_personal_data import make_repo  # noqa: E402
+from verify_citations import Verifier  # noqa: E402
 
 OBS = load_file(SKILL / "references/ph/obligations.yaml")["obligations"]
 CODE_OBS = [o["id"] for o in OBS if o["status"] == "approved" and o["detectability"] != "organizational"]
@@ -51,6 +52,8 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(main([d]), 0)
             report = json.loads((out / "report.json").read_text())
             md = (out / "report.md").read_text()
+            check = Verifier("ph")
+            check.md_file(out / "report.md")
         f = report["findings"][0]
         self.assertEqual(f["id"], "F-001")
         self.assertEqual(f["legal_basis"][0]["instrument"], "IRR-AMENDED")
@@ -61,10 +64,26 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(report["metadata"]["legal_source_snapshot"], "2026-12-05")
         self.assertTrue(report["questions_for_your_organization"])
         self.assertIn("Mobile app not included.", report["summary"]["scope_notes"])
+        self.assertNotIn("disclaimer", report)
+        self.assertNotIn("disclaimer", md.lower())
+        self.assertNotIn("limitations", md.lower())
+        self.assertIn("# Privacy Audit:", md)
+        self.assertIn("## At a glance", md)
+        self.assertIn("## What personal data your app handles", md)
+        self.assertIn("Email addresses", md)
+        self.assertIn("Names", md)
+        self.assertIn("## Issues to address", md)
+        self.assertIn("### High priority", md)
+        self.assertIn("**Fix:**", md)
+        self.assertIn("**Where:**", md)
+        self.assertIn("**Law:** DPA IRR Sec. 34(a)(2): \"", md)
         self.assertIn("`app/signup.html:2`", md)
-        self.assertIn("Questions for your organization", md)
-        self.assertTrue(md.rstrip().endswith(report["disclaimer"]))
-        self.assertNotRegex(md.lower(), r"\b(non-)?compliant\b")
+        self.assertIn("## Questions for your team", md)
+        self.assertNotIn("Skipped directories", md)
+        self.assertNotIn("node_modules", md)
+        self.assertNotIn("PH-DPA-SEC-001", md)
+        self.assertNotIn("Search `", md)
+        self.assertEqual(check.problems, [])
 
     def test_rejects_bad_findings(self):
         bad = findings(findings=[
@@ -107,7 +126,59 @@ class RenderTests(unittest.TestCase):
         with make_repo(FILES) as d:
             out = self.run_build(d, findings(findings=[], not_applicable=[{"obligation": o, "reason": "t"} for o in CODE_OBS]))
             md = render_md(build_report(Path(d), out, "ph", out / "findings.json"))
-        self.assertIn("This is not a statement that the code meets them.", md)
+        self.assertIn("**No possible gaps found**", md)
+        self.assertIn("No possible gaps were found for the code checks run.", md)
+        self.assertNotIn("disclaimer", md.lower())
+        self.assertNotIn("limitations", md.lower())
+
+    def test_compact_formatting_labels_sensitive_and_no_gap_found(self):
+        extra_files = {
+            "app/intake.py": (
+                "email = request.form['email']\n"
+                "diagnosis = request.form['diagnosis']\n"
+                "a = 1\nb = 2\nc = 3\nd = 4\n"
+            ),
+        }
+        doc = {
+            "findings": [{
+                "obligation": "PH-DPA-NOTICE-001",
+                "summary": "The intake form collects personal details without a privacy notice.",
+                "why_it_matters": "Visitors cannot see who collects their data.",
+                "severity": "high",
+                "confidence": "high",
+                "evidence": [
+                    {"file": "app/intake.py", "line": 1},
+                    {"file": "app/intake.py", "line": 1},  # duplicate location
+                    {"file": "app/intake.py", "line": 2},
+                    {"file": "app/intake.py", "line": 3},
+                    {"file": "app/intake.py", "line": 4},
+                ],
+            }],
+            "no_gap_found": [{
+                "obligation": "PH-DPA-SEC-001",
+                "reason": "All external endpoints use HTTPS.",
+                "evidence": [{"file": "app/intake.py", "line": 1}],
+            }],
+            "not_applicable": [
+                {"obligation": o, "reason": "test"}
+                for o in CODE_OBS
+                if o not in {"PH-DPA-NOTICE-001", "PH-DPA-SEC-001"}
+            ],
+        }
+        with make_repo(extra_files) as d:
+            out = self.run_build(d, doc)
+            self.assertEqual(main([d]), 0)
+            md = (out / "report.md").read_text()
+            check = Verifier("ph")
+            check.md_file(out / "report.md")
+        self.assertEqual(check.problems, [])
+        self.assertIn("- **Sensitive data:** Health & medical data.", md)
+        self.assertIn("- **Personal data:** Email addresses.", md)
+        self.assertIn("`app/intake.py:1`, `app/intake.py:2`, `app/intake.py:3` (+1 more)", md)
+        self.assertIn("## Checks with no issues found", md)
+        self.assertIn("- **Encrypt personal data in transit and at rest:** All external endpoints use HTTPS.", md)
+        self.assertNotIn("PH-DPA-SEC-001", md)
+        self.assertNotIn("PH-DPA-CONSENT-001", md)
 
     def test_rejects_contradictory_duplicate_and_org_verdicts(self):
         doc = findings(

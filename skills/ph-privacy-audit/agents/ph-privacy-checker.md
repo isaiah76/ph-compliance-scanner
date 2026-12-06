@@ -71,6 +71,13 @@ Write `OUT/findings.candidate.json` (valid JSON, UTF-8):
 - `suggested_fix` may be omitted to use the obligation's own text.
 - Do not include `legal_basis`, quotes or section numbers; the renderer adds them.
 
+## Writing style
+
+Write `summary`, `why_it_matters`, `suggested_fix` and `no_gap_found.reason` in plain, everyday language understandable by a founder or product manager:
+- Keep `summary` to 1–2 short sentences describing what the app does and what is missing. Do not list file paths or line numbers inside `summary` (the renderer shows them from `evidence`).
+- Keep `why_it_matters` and `suggested_fix` to 1 short, concrete sentence each.
+- Never mention internal scanner files (`inventory.json`, `consent.json`, `sdks.json`, `classification.yaml`) or raw `grep`/regex syntax in `summary`, `why_it_matters`, `suggested_fix` or `reason`. Keep search commands only inside the structured `searches` array.
+
 ## Rules
 
 - Wording: "possible gap", "no evidence found of …". Never "compliant", "non-compliant", "violates", "illegal" or "in compliance".

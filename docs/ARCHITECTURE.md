@@ -71,7 +71,6 @@ When the checks pass, the renderer:
 - Copies each finding's legal basis (instrument, section, quote) from `obligations.yaml` by obligation ID. **Agents never type legal quotes.**
 - Adds a question for each organizational obligation (DPO, registration, breach procedure, PIA), since code cannot show these.
 - Re-verifies every citation and checks all agent-written text for banned wording.
-- Adds the disclaimer.
 
 ## Guards
 

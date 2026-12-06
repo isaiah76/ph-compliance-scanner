@@ -18,9 +18,8 @@ Produce a technical gap analysis of the scanned code against data privacy obliga
 1. Use legal text only from the bundled files under `references/`. Never quote or cite law from memory. Legal basis quotes in the report are copied by the renderer from `obligations.yaml`; never type a quote yourself.
 2. Never write "compliant", "non-compliant", "violates" or "in compliance". Write "possible gap", "no evidence found of …".
 3. Stay local. Make no network calls. Do not send code or data anywhere. Do not install anything.
-4. Every finding cites at least one `file:line` from the scanned repo. Obligations that code cannot show go to "Questions for your organization" (the renderer adds them).
+4. Every finding cites at least one `file:line` from the scanned repo. Obligations that code cannot show go to "Questions for your team" (the renderer adds them).
 5. Only obligations with `status: approved` are evaluated.
-6. Every report ends with the disclaimer that it is not legal advice (the renderer adds it).
 
 ## Paths
 
@@ -70,8 +69,8 @@ Run the **ph-notice-drafter** subagent with the same paths. It writes `OUT/priva
 
 ### 7. Present the report directly in chat
 
-- Read `OUT/report.md` (and `OUT/privacy-notice.md` if generated) and **present the rendered report directly in your reply**, keeping every `file:line` citation, verbatim legal quote, and disclaimer exactly as rendered (never rewrite or paraphrase legal quotes, and never introduce banned wording).
-- Highlight the **Questions for your organization** (and any `[[TO CONFIRM]]` placeholders if a privacy notice was drafted) and invite the user to reply directly in chat to answer them, refine the privacy notice, fix specific gaps in code, or export `report.md` / `report.json` / `privacy-notice.md` to disk.
+- Read `OUT/report.md` (and `OUT/privacy-notice.md` if generated) and **present the rendered report directly in your reply**, keeping every `file:line` citation and verbatim legal quote exactly as rendered (never rewrite or paraphrase legal quotes, and never introduce banned wording).
+- Highlight the **Questions for your team** (and any `[[TO CONFIRM]]` placeholders if a privacy notice was drafted) and invite the user to reply directly in chat to answer them, refine the privacy notice, fix specific gaps in code, or export `report.md` / `report.json` / `privacy-notice.md` to disk.
 - If the user explicitly asked to save files, also list the paths written in `OUT`.
 
 ## Running the subagents

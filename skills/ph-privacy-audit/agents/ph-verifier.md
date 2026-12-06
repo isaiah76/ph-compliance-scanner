@@ -24,6 +24,7 @@ For every item in `findings` and `no_gap_found`:
 4. **Obligation fits.** Read the obligation in `obligations.yaml`. Check that `applies_when` holds and that the evidence matches `evidence_required`.
 5. **Severity fits.** `severity_reason` must quote a clause of the obligation's `severity_guide`, and `severity` must match it. Lower it if the evidence only supports a lower clause.
 6. **Wording.** Remove "compliant", "non-compliant", "compliance", "violates", "violation", "illegal" and "unlawful" from `summary`, `why_it_matters` and `suggested_fix`. Rephrase as "possible gap" or "no evidence found of …".
+7. **Plain language.** Tighten overly technical or verbose wording in `summary`, `why_it_matters`, `suggested_fix` and `no_gap_found.reason`. Remove any mentions of internal scanner files (`inventory.json`, `consent.json`, `sdks.json`, `classification.yaml`), raw `grep`/regex queries or redundant inline `file:line` lists from prose.
 
 Then decide:
 

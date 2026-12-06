@@ -31,25 +31,55 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from verify_citations import Verifier  # noqa: E402
-from common import REFERENCES, SKIP_DIRS, MAX_FILE_BYTES, MAX_LINE_CHARS, line_count, load_ref, snippet, write_json  # noqa: E402
+from common import REFERENCES, line_count, load_ref, snippet, write_json  # noqa: E402
 
 LEVELS = ("high", "medium", "low")
-CLASS_LABELS = {
-    "personal_information": "Personal information",
-    "sensitive_personal_information": "Sensitive personal information",
-    "ambiguous": "Unsettled",
-    "not_personal_information": "Not personal information",
-    None: "Not classified",
+CATEGORY_LABELS: dict[str, str] = {
+    "name": "Names",
+    "online_identifier": "Usernames & account IDs",
+    "email": "Email addresses",
+    "phone": "Phone numbers",
+    "address": "Addresses",
+    "birthdate": "Dates of birth",
+    "age": "Ages",
+    "gender": "Gender",
+    "marital_status": "Marital status",
+    "gov_id_ph": "Philippine government IDs",
+    "gov_id_generic": "Government IDs",
+    "financial": "Financial & payment data",
+    "ip_address": "IP addresses",
+    "device_id": "Device & advertising IDs",
+    "geolocation": "Location data",
+    "biometric_on_device": "On-device biometrics",
+    "biometric_data": "Biometric data",
+    "health": "Health & medical data",
+    "religion_philosophy": "Religious or philosophical beliefs",
+    "ethnicity_race": "Race or ethnicity",
+    "political_affiliation": "Political affiliation",
+    "sexual_life": "Sexual life",
+    "sexual_orientation": "Sexual orientation",
+    "education": "Education records",
+    "genetic": "Genetic data",
+    "criminal_record": "Criminal records",
+    "children": "Children's data",
+    "behavioral": "Activity & tracking events",
+    "communications": "Messages & uploaded files",
+    "credentials": "Passwords & tokens",
+    "user_record": "User records in logs",
 }
-DISCLAIMER = (
-    "This report is a technical gap analysis of the provided code only. It is not legal "
-    "advice and does not state whether any organization meets its legal obligations. "
-    "Findings are possible gaps based on code evidence; some may be false positives, and "
-    "gaps outside the code (policies, contracts, processes) are not covered. The obligation "
-    "rules were reviewed by the project maintainer for plain-sense accuracy, not by a lawyer "
-    "or DPO. Have a qualified person (a Data Protection Officer or lawyer) review this report "
-    "before acting on it."
-)
+INSTRUMENT_LABELS: dict[str, str] = {
+    "RA-10173": "RA 10173",
+    "IRR-AMENDED": "DPA IRR",
+    "IRR-2016": "DPA IRR (2016)",
+    "NPC-CIRC-16-03": "NPC Circular 16-03",
+    "NPC-CIRC-2020-03": "NPC Circular 2020-03",
+    "NPC-CIRC-2022-04": "NPC Circular 2022-04",
+    "NPC-CIRC-2023-04": "NPC Circular 2023-04",
+    "NPC-CIRC-2023-06": "NPC Circular 2023-06",
+    "NPC-ADV-2023-01": "NPC Advisory 2023-01",
+    "NPC-ADV-2024-03": "NPC Advisory 2024-03",
+    "NPC-ADV-2025-01": "NPC Advisory 2025-01",
+}
 
 Doc = dict[str, Any]
 
@@ -288,16 +318,14 @@ def build_report(repo: Path, out_dir: Path, jurisdiction: str, findings_path: Pa
                  for o in obligations
                  if o.get("status") == "approved" and o.get("detectability") == "organizational"]
 
+    no_gap_found = [
+        dict(item, title=item.get("title") or by_id[item["obligation"]]["title"])
+        for item in findings.get("no_gap_found", [])
+    ]
+
     meta = dict(inventory.get("metadata", {}))
     meta["legal_source_snapshot"] = snapshot_date(jurisdiction)
-    scope = [
-        f"{meta.get('files_scanned', 0)} text files scanned.",
-        "Skipped directories: " + ", ".join(sorted(SKIP_DIRS)) + ".",
-        f"Skipped: lockfiles, .env files, minified .js files, files over {MAX_FILE_BYTES // 1000} KB "
-        f"and lines over {MAX_LINE_CHARS} characters.",
-        "Only code in this repository was reviewed. Server configuration, infrastructure, "
-        "third-party dashboards and contracts were not.",
-    ] + list(review.get("scope_notes", []))
+    scope = [f"{meta.get('files_scanned', 0)} text files scanned."] + list(review.get("scope_notes", []))
 
     report = {
         "schema": 1,
@@ -316,11 +344,10 @@ def build_report(repo: Path, out_dir: Path, jurisdiction: str, findings_path: Pa
             "consent": inventory.get("consent", {}),
         },
         "findings": report_findings,
-        "no_gap_found": findings.get("no_gap_found", []),
+        "no_gap_found": no_gap_found,
         "not_applicable": findings.get("not_applicable", []),
         "questions_for_your_organization": questions,
         "verification": findings.get("verification", {}),
-        "disclaimer": DISCLAIMER,
     }
     check = Verifier(jurisdiction)
     check.json_doc({k: report[k] for k in ("findings", "no_gap_found", "not_applicable",
@@ -342,99 +369,131 @@ def loc(e: Doc) -> str:
     return f"`{e['file']}:{e['line']}`"
 
 
+def category_label(cat: str) -> str:
+    return CATEGORY_LABELS.get(cat, cat.replace("_", " ").capitalize())
+
+
+def instrument_label(inst: str) -> str:
+    return INSTRUMENT_LABELS.get(inst, inst)
+
+
+def is_sensitive(cat_doc: Doc) -> bool:
+    return (
+        cat_doc.get("classification") == "sensitive_personal_information"
+        or cat_doc.get("severity_as") == "sensitive_personal_information"
+    )
+
+
+def format_locations(evidence: list[Doc], limit: int = 3) -> str:
+    unique: list[str] = []
+    seen: set[tuple[Any, Any]] = set()
+    for e in evidence:
+        key = (e.get("file"), e.get("line"))
+        if key not in seen:
+            seen.add(key)
+            unique.append(loc(e))
+    shown = ", ".join(unique[:limit])
+    extra = len(unique) - limit
+    if extra > 0:
+        return f"{shown} (+{extra} more)"
+    return shown
+
+
+def format_service(name: str, purpose: str, region: str) -> str:
+    clean_region = region.split(";", 1)[0].strip() if region else ""
+    if clean_region.lower().startswith("not stated"):
+        clean_region = ""
+    details = [p for p in (purpose.strip(), clean_region) if p]
+    if details:
+        return f"{md_escape(name)} ({md_escape(' — '.join(details))})"
+    return md_escape(name)
+
+
 def render_md(r: Doc) -> str:
     m, s, inv = r["metadata"], r["summary"], r["inventory"]
-    out = [f"# Data privacy gap analysis: {m.get('repo_name', 'repository')}", ""]
-    out += [
-        "| | |", "|---|---|",
-        f"| Repository | {md_escape(m.get('repo_name'))} |",
-        f"| Commit | {m.get('commit') or 'not available'}{' (' + m['branch'] + ')' if m.get('branch') else ''} |",
-        f"| Scan date | {m.get('scan_date')} |",
-        f"| Jurisdiction | {m.get('jurisdiction')} |",
-        f"| Legal source snapshot | {m.get('legal_source_snapshot') or 'unknown'} |",
-        f"| Tool version | {m.get('tool_version') or 'unknown'} |",
-        "",
-        "> " + r["disclaimer"], "",
-        "## Summary", "",
-        f"{s['findings']} possible gaps: "
-        + ", ".join(f"{s['by_severity'][lvl]} {lvl}" for lvl in LEVELS) + ".", "",
+    files = int(m.get("files_scanned", 0))
+    files_text = f"({files} file{'s' if files != 1 else ''} scanned)"
+    out: list[str] = [f"# Privacy Audit: {md_escape(m.get('repo_name', 'repository'))}", ""]
+
+    if s["findings"]:
+        gap_word = "gap" if s["findings"] == 1 else "gaps"
+        out += [
+            f"**{s['findings']} possible {gap_word} found** — "
+            f"**{s['by_severity']['high']} High**, "
+            f"**{s['by_severity']['medium']} Medium**, "
+            f"**{s['by_severity']['low']} Low** *{files_text}*",
+            "",
+        ]
+    else:
+        out += [f"**No possible gaps found** *{files_text}*", ""]
+
+    if r["findings"]:
+        out += ["## At a glance", "", "| Priority | Issue | Where |", "|---|---|---|"]
+        for f in r["findings"]:
+            out.append(
+                f"| {f['severity'].capitalize()} | {md_escape(f['title'])} | {format_locations(f['evidence'])} |"
+            )
+        out.append("")
+
+    cats: list[Doc] = inv["data_categories"]
+    sensitive = [c for c in cats if is_sensitive(c)]
+    regular = [c for c in cats if not is_sensitive(c)]
+    services = [
+        format_service(str(sdk.get("name", sdk["id"])), str(sdk.get("purpose", "")), str(sdk.get("region", "")))
+        for sdk in inv["sdks"]
+    ] + [
+        format_service(str(tp.get("name", "")), str(tp.get("purpose", "")), str(tp.get("region", "")))
+        for tp in inv["third_parties_from_review"]
     ]
-    if s["by_category"]:
-        out += ["| Category | Possible gaps |", "|---|---|"]
-        out += [f"| {k} | {v} |" for k, v in sorted(s["by_category"].items())]
-        out.append("")
-    out += ["**Scope.**", ""] + [f"- {md_escape(n)}" for n in s["scope_notes"]] + [""]
-
-    out += ["## Data inventory", "", "### Personal data found", "",
-            "| Category | Classification | Where | Example locations |", "|---|---|---|---|"]
-    for c in inv["data_categories"]:
-        label = CLASS_LABELS.get(c.get("classification"), c.get("classification"))
-        if c.get("severity_as"):
-            label += f" (treated as {CLASS_LABELS.get(c['severity_as'], c['severity_as']).lower()})"
-        if c.get("identity_fraud_data"):
-            label += "; identity-fraud data"
-        where = ", ".join(f"{k} ({v})" for k, v in sorted(c.get("contexts", {}).items()))
-        ex = ", ".join(loc(e) for e in c["evidence"][:3])
-        out.append(f"| {c['category']} | {md_escape(label)} | {where} | {ex} |")
-    out.append("")
-    if inv["sdks"] or inv["third_parties_from_review"]:
-        out += ["### Third parties", "", "| SDK or service | Purpose | Data (vendor docs) | Processing region (vendor docs) | Evidence |",
-                "|---|---|---|---|---|"]
-        for sdk in inv["sdks"]:
-            ev = ", ".join(loc(e) for e in sdk.get("evidence", [])[:2])
-            out.append(f"| {md_escape(sdk.get('name', sdk['id']))} | {sdk.get('purpose', '')} | "
-                       f"{', '.join(sdk.get('data_categories', []))} | {md_escape(sdk.get('region', ''))} | {ev} |")
-        for tp in inv["third_parties_from_review"]:
-            ev = loc(tp) if tp.get("file") and tp.get("line") else ""
-            out.append(f"| {md_escape(tp.get('name', ''))} | {md_escape(tp.get('purpose', ''))} | "
-                       f"{', '.join(tp.get('data_sent', []))} | {md_escape(tp.get('region', 'not stated'))} | {ev} |")
-        out.append("")
-    if inv["outbound_hosts"]:
-        out += ["### Outbound hosts", "", "| Host | Known SDK | References | First location |", "|---|---|---|---|"]
-        for h in inv["outbound_hosts"][:25]:
-            first = loc(h["evidence"][0]) if h.get("evidence") else ""
-            out.append(f"| {h['host']} | {h.get('sdk') or ''} | {h['outside_tests']} | {first} |")
+    if sensitive or regular or services:
+        out += ["## What personal data your app handles", ""]
+        if sensitive:
+            out.append("- **Sensitive data:** " + ", ".join(category_label(str(c["category"])) for c in sensitive) + ".")
+        if regular:
+            out.append("- **Personal data:** " + ", ".join(category_label(str(c["category"])) for c in regular) + ".")
+        if services:
+            out.append("- **Third-party services:** " + ", ".join(services) + ".")
         out.append("")
 
-    out += ["## Findings", ""]
+    out += ["## Issues to address", ""]
     if not r["findings"]:
-        out += ["No possible gaps were found for the obligations checked. This is not a statement that the code meets them.", ""]
-    for f in r["findings"]:
-        out += [f"### {f['id']}: {md_escape(f['title'])}", "",
-                f"- **Severity:** {f['severity']}" + (f" ({md_escape(f['severity_reason'])})" if f["severity_reason"] else ""),
-                f"- **Confidence:** {f['confidence']}",
-                f"- **Obligation:** {f['obligation']}", "",
-                md_escape(f["summary"]), "", "**Evidence**", ""]
-        for e in f["evidence"]:
-            role = f" ({md_escape(e['role'])})" if e.get("role") else ""
-            out.append(f"- {loc(e)}{role}" + (f": `{e['snippet'].replace('`', chr(39))}`" if e.get("snippet") else ""))
-        for q in f["searches"]:
-            out.append(f"- Search `{md_escape(q.get('query', ''))}`: {md_escape(q.get('result', ''))}")
-        out += ["", "**Legal basis**", ""]
-        for b in f["legal_basis"]:
-            out.append(f"- {b['instrument']} Sec. {b['section']}: \"{b['quote']}\"")
-        if f["why_it_matters"]:
-            out += ["", f"**Why it matters.** {md_escape(f['why_it_matters'])}"]
-        if f["suggested_fix"]:
-            out += ["", f"**Suggested fix.** {md_escape(f['suggested_fix'])}"]
+        out += ["No possible gaps were found for the code checks run.", ""]
+    else:
+        idx = 0
+        for lvl in LEVELS:
+            group = [f for f in r["findings"] if f["severity"] == lvl]
+            if not group:
+                continue
+            out += [f"### {lvl.capitalize()} priority", ""]
+            for f in group:
+                idx += 1
+                summary = md_escape(f["summary"]).strip()
+                why = md_escape(f.get("why_it_matters", "")).strip()
+                body = f"{summary} {why}" if why and why not in summary else summary
+                out += [f"#### {idx}. {md_escape(f['title'])}", "", body, ""]
+                if f.get("suggested_fix"):
+                    out.append(f"- **Fix:** {md_escape(f['suggested_fix'])}")
+                out.append(f"- **Where:** {format_locations(f['evidence'])}")
+                if f.get("legal_basis"):
+                    b = f["legal_basis"][0]
+                    out.append(f"- **Law:** {instrument_label(b['instrument'])} Sec. {b['section']}: \"{b['quote']}\"")
+                out.append("")
+
+    if r["no_gap_found"]:
+        out += ["## Checks with no issues found", ""]
+        for item in r["no_gap_found"]:
+            title = md_escape(item.get("title") or item["obligation"])
+            out.append(f"- **{title}:** {md_escape(item['reason'])}")
         out.append("")
 
-    if r["no_gap_found"] or r["not_applicable"]:
-        out += ["## Obligations with no gap found or not applicable", "", "| Obligation | Result | Reason |", "|---|---|---|"]
-        out += [f"| {i['obligation']} | no evidence of a gap | {md_escape(i['reason'])} |" for i in r["no_gap_found"]]
-        out += [f"| {i['obligation']} | not applicable | {md_escape(i['reason'])} |" for i in r["not_applicable"]]
+    if r["questions_for_your_organization"]:
+        out += ["## Questions for your team", "", "These cannot be checked from code alone:", ""]
+        for q in r["questions_for_your_organization"]:
+            basis = q.get("legal_basis") or []
+            suffix = f" *({instrument_label(basis[0]['instrument'])} Sec. {basis[0]['section']})*" if basis else ""
+            out.append(f"- **{md_escape(q['question'])}**{suffix}")
         out.append("")
 
-    out += ["## Questions for your organization", "",
-            "These obligations cannot be checked from code.", ""]
-    for q in r["questions_for_your_organization"]:
-        basis = "; ".join(f"{b['instrument']} Sec. {b['section']}" for b in q["legal_basis"])
-        out.append(f"- **{md_escape(q['question'])}** ({q['obligation']}; {basis})")
-    out += ["", "## Limitations and disclaimer", "",
-            "- Detection is pattern-based and then reviewed by an AI agent; it can miss data flows and report false positives.",
-            "- Third-party data and region columns come from vendor documentation, not from observing the app.",
-            "- Legal text is quoted from the bundled sources as of the snapshot date above; later amendments are not reflected.",
-            "", r["disclaimer"], ""]
     return "\n".join(out)
 
 

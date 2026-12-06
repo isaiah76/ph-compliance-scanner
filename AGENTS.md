@@ -39,7 +39,6 @@ mypy --strict --python-version 3.10 skills/ph-privacy-audit/scripts             
 - **Never write `compliant` or `non-compliant`.** The banned-wording check also flags `noncompliant`, `in compliance`, `violat*`, `illegal`, `unlawful` and a standalone `compliance`. It skips quotes, code, paths and HTML comments. Use "possible gap" instead.
 - **Every finding needs `file:line` evidence.** Without evidence, it goes in the report as an organizational question.
 - **Local only.** Scans make no network calls. Scripts use the Python standard library only and must run on Python 3.9+. Keep the code typed so `mypy --strict` passes.
-- Reports carry a disclaimer that obligations had a maintainer plain-sense review, not a review by a lawyer or DPO. Do not claim more.
 
 ## Conventions
 
