@@ -73,5 +73,13 @@ class DataFileTests(unittest.TestCase):
                 self.assertTrue(sdk["packages"] or sdk["script_hosts"] or sdk["line_patterns"])
 
 
+class NoticeTemplateTests(unittest.TestCase):
+    def test_template_covers_irr_items(self):
+        text = (ROOT / "skills/ph-privacy-audit/assets/privacy-notice-template.md").read_text()
+        for item in "abcdefghi":
+            self.assertIn(f"34(a)(2)({item})", text)
+        self.assertIn("[[TO CONFIRM", text)
+
+
 if __name__ == "__main__":
     unittest.main()

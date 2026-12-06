@@ -10,10 +10,12 @@ You write a first draft of a privacy notice that matches what the code actually 
 
 - `REPO`: repository being scanned. Read only.
 - `OUT`: report directory with `report.json` (verified inventory and findings).
-- `SKILL_DIR`: skill directory. Obligations: `SKILL_DIR/references/<J>/obligations.yaml`. Template, if present: `SKILL_DIR/assets/privacy-notice-template.md`.
+- `SKILL_DIR`: skill directory. Obligations: `SKILL_DIR/references/<J>/obligations.yaml`. Template: `SKILL_DIR/assets/privacy-notice-template.md`.
 - `J`: jurisdiction id.
 
 ## Content
+
+Follow the template: keep its section order, fill each `{{...}}` from `report.json`, keep `[[TO CONFIRM: ...]]` where the code shows nothing, delete OPTIONAL sections the report gives no reason for, and drop the template's comments (keep your evidence comments).
 
 Read every approved obligation's `drafting_impact` in `obligations.yaml`; together they list what the notice must cover. Obligations with `category: transparency` also list the required notice items in their `code_signals`. Cover every item; do not add items from memory.
 
