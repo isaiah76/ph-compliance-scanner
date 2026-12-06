@@ -25,8 +25,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import ROOT, load_ref, write_json  # noqa: E402
-from detect_consent_flow import ConsentScanner  # noqa: E402
+from common import ROOT, load_ref, read_lines, walk, write_json  # noqa: E402
+from detect_consent_flow import DOC_EXTS, ConsentScanner  # noqa: E402
 from detect_sdks import Catalog, Detector  # noqa: E402
 from find_personal_data import Scanner  # noqa: E402
 
@@ -123,9 +123,28 @@ def hosts_view(signals: list[dict[str, Any]], catalog: Catalog) -> list[dict[str
 def build(repo: str | Path, jurisdiction: str = "ph") -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     repo = Path(repo).resolve()
     catalog = Catalog()
-    pd = Scanner().scan(repo)
-    sdks = Detector(catalog).scan(repo)
-    consent = ConsentScanner(catalog).scan(repo)
+    scanner = Scanner()
+    detector = Detector(catalog)
+    consent_scanner = ConsentScanner(catalog)
+    pd_findings: list[dict[str, Any]] = []
+    pd_signals: list[dict[str, Any]] = []
+    consent_files: dict[str, list[str]] = {}
+    consent_out = consent_scanner.new_state()
+    files_scanned = 0
+    for rel, path in walk(repo):
+        files_scanned += 1
+        lines = read_lines(path)
+        f, s = scanner.scan_lines(rel, lines)
+        pd_findings += f
+        pd_signals += s
+        detector.scan_lines(rel, lines)
+        if Path(rel).suffix.lower() not in DOC_EXTS:
+            consent_files[rel] = lines
+            consent_scanner.scan_lines(rel, lines, consent_out)
+    pd = {"tool": "find_personal_data", "files_scanned": files_scanned,
+          "findings": pd_findings, "signals": pd_signals}
+    sdks = detector.result(files_scanned)
+    consent = consent_scanner.finalize(consent_files, detector.hits, consent_out)
     classification = load_ref(f"{jurisdiction}/classification.yaml")
     commit, branch = git_commit(repo)
     inventory = {

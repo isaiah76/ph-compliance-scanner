@@ -8,6 +8,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from build_inventory import build, git_commit, main  # noqa: E402
+from detect_consent_flow import ConsentScanner  # noqa: E402
+from detect_sdks import Detector  # noqa: E402
+from find_personal_data import Scanner  # noqa: E402
 from test_find_personal_data import make_repo  # noqa: E402
 
 SHA = "0123456789abcdef0123456789abcdef01234567"
@@ -66,6 +69,14 @@ class BuildTests(unittest.TestCase):
             main([d, "--out-dir", str(out)])
             names = sorted(p.name for p in out.iterdir())
             self.assertEqual(names, ["consent.json", "inventory.json", "personal_data.json", "sdks.json"])
+
+    def test_single_pass_matches_standalone_scanners(self):
+        files = dict(FILES, **{"README.md": "Docs mention https://static.hotjar.com/c/hotjar-1.js\n"})
+        with make_repo(files) as d:
+            _inv, pd, sdks, consent = build(d)
+            self.assertEqual(pd, Scanner().scan(d))
+            self.assertEqual(sdks, Detector().scan(d))
+            self.assertEqual(consent, ConsentScanner().scan(d))
 
 
 if __name__ == "__main__":

@@ -30,8 +30,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from common import (compile_required, is_comment, is_test_path, read_lines, snippet,  # noqa: E402
-                    walk, write_json, MAX_LINE_CHARS)
+from common import (compile_required, is_test_path, iter_code_lines, read_lines,  # noqa: E402
+                    snippet, walk, write_json)
 from detect_sdks import Catalog, Detector  # noqa: E402
 
 DOC_EXTS = {".md", ".mdx", ".txt"}
@@ -99,22 +99,29 @@ class ConsentScanner:
         d.update(extra)
         return d
 
-    def scan(self, root: str | Path) -> dict[str, Any]:
-        root = Path(root)
+    @staticmethod
+    def new_state() -> dict[str, Any]:
         out: dict[str, Any] = {k: [] for k in ("cmp", "banner", "trackers", "pre_ticked", "purposes",
                                                "withdrawal", "consent_records", "bundled", "implied")}
         out["choices"] = {"accept_all": [], "reject": [], "preferences": []}
+        return out
 
+    def scan(self, root: str | Path) -> dict[str, Any]:
+        root = Path(root)
+        out = self.new_state()
         detector = Detector(self.catalog)
-        files = {}
+        files: dict[str, list[str]] = {}
         for rel, path in walk(root):
             if Path(rel).suffix.lower() in DOC_EXTS:
                 continue
             lines = read_lines(path)
             files[rel] = lines
-            detector.scan_file(rel, path)
+            detector.scan_lines(rel, lines)
             self.scan_lines(rel, lines, out)
+        return self.finalize(files, detector.hits, out)
 
+    def finalize(self, files: dict[str, list[str]], detector_hits: list[dict[str, Any]],
+                 out: dict[str, Any]) -> dict[str, Any]:
         # local scripts loaded only after consent: <script type="text/plain" data-category=... src="/js/x.js">
         gated_srcs: dict[str, dict[str, Any]] = {}
         for rel, lines in files.items():
@@ -123,7 +130,9 @@ class ConsentScanner:
                 if src and gate_m and "://" not in src.group(1):
                     gated_srcs[src.group(1).lstrip("./")] = {"file": rel, "line": no, "match": gate_m.group(0)}
 
-        for hit in detector.hits:
+        for hit in detector_hits:
+            if hit["file"] not in files:
+                continue
             spec = self.catalog.sdks[hit["sdk"]]
             if spec["purpose"] == "cmp":
                 out["cmp"].append(dict(hit))
@@ -161,9 +170,7 @@ class ConsentScanner:
         return {"tool": "detect_consent_flow", "files_scanned": len(files), **out}
 
     def scan_lines(self, rel: str, lines: list[str], out: dict[str, Any]) -> None:
-        for no, line in enumerate(lines, 1):
-            if not line.strip() or len(line) > MAX_LINE_CHARS or is_comment(rel, line):
-                continue
+        for no, line in iter_code_lines(rel, lines):
             for key in ("banner", "withdrawal", "consent_records", "implied"):
                 if self.res[key].search(line):
                     out[key].append(self.item(rel, no, line))
