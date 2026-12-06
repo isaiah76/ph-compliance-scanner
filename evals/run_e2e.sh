@@ -9,7 +9,8 @@ OUT=$REPO/evals/runs
 mkdir -p "$OUT/logs"
 [ $# -gt 0 ] || set -- $(ls "$REPO/evals/fixtures")
 for fx in "$@"; do
-  work=$(mktemp -d)
+  tmp=$(mktemp -d); work=$tmp/$fx  # folder named after the fixture, so reports show its name
+  mkdir "$work"
   cp -r "$REPO/evals/fixtures/$fx/." "$work/"
   (cd "$work" && git init -q && git add -A && git -c user.name=eval -c user.email=eval@example.invalid commit -qm init)
   start=$(date +%s)
@@ -20,7 +21,7 @@ for fx in "$@"; do
   rc=$?
   rm -rf "$OUT/$fx"; mkdir -p "$OUT/$fx"
   cp -r "$work/ph-compliance-report/." "$OUT/$fx/" 2>/dev/null
-  rm -rf "$work"
+  rm -rf "$tmp"
   echo "$fx exit=$rc secs=$(( $(date +%s) - start )) report=$([ -f "$OUT/$fx/report.json" ] && echo yes || echo no)"
   if tail -1 "$OUT/logs/$fx.jsonl" | grep -q "hit your"; then echo "usage limit reached at $fx; rerun the rest later"; break; fi
 done
